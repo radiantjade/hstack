@@ -3,6 +3,13 @@
 Use the assigned model, effort, checkout, and access from
 [model routing](../model-routing.md).
 
+Keep every PGV session on the default agent: do not pass `--agent`, do
+not wrap PGV roles in custom agents (`.agents/agents/*`, plugin agents,
+or `define_subagent`), and run the native caller on the default agent so
+`TypeName: "self"` inherits it. On consumer subscriptions (`agy` 1.5.17+),
+custom agents and their subagents draw Gemini quota at 4x the standard
+rate; the default agent, built-in subagents, and skills stay at 1x.
+
 ## Native build session
 
 The App and CLI use the same native subagent tools. The caller's
