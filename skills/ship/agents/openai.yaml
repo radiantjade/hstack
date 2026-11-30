@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ship"
+  short_description: "Triage unverified Issues and verify readiness for an Exposure level"
+  default_prompt: "Use $ship to triage open gaps and verify this build for the target exposure level."
+policy:
+  allow_implicit_invocation: false

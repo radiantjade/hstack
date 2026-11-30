@@ -1,0 +1,6 @@
+interface:
+  display_name: "Contract Deliver"
+  short_description: "Lock a deterministic Contract, freeze checks, and deliver one change"
+  default_prompt: "Use $contract-deliver to agree a Contract, freeze checks, and deliver this change."
+policy:
+  allow_implicit_invocation: false

@@ -1,46 +1,39 @@
 # hstack
 
-Agent skills for Claude Code and Codex.
+Agent skills built around one principle: **treat a feature's full correctness as
+probabilistic, and make the development loop deterministic.**
 
-## PGV
+## Skills
 
-Two skills that work as a set. While features are built, validation that
-overlaps between them is not repeated for each one: a build validates what
-its own work must prove and leaves the rest, and what was left is validated
-once, on the merged commit, when the work enters a branch.
+Two skills operating on two separate cadences:
 
-| Skill | When | What it does |
-|---|---|---|
-| `pgv-build` | To build one piece of work | Plan, generate, validate; leaves the validation that only means something on the merged result as deferred checks |
-| `pgv-integrate` | To bring one work or several into a branch | Merges them onto the target, validates the deferred checks once, repairs or takes out what fails, moves the target to that commit |
+| Skill | Cadence | Sessions | What it does |
+|---|---|---|---|
+| `contract-deliver` | Per change (parallel) | `Contract` · `Deliver` *(+ optional parallel workers)* | Locks a 1-page **Contract** (*what* + *at what coverage*), lets `Deliver` plan execution and parallelize only disjoint slices, audits and freezes checks before execution, delivers deterministically, and files concrete **Out-of-Contract** gaps as Issues |
+| `ship` | Per **Exposure** level (`staging`, `beta`, `release` / `prod`) | `Ship` · `Fix` *(on failure)* | Reads open Issues and commits since the last `ship`, closes `Obsolete` and `Covered` items, runs only remaining required checks, spawns `Fix` sessions for failures, and records a clean checkpoint |
 
-The skills keep their files (the models, the plans, the checks left for an
-entry, the validation reports) in one folder, `.pgv/` of the repository, and
-commit none of them. The first time, the user is asked whether `.pgv/` is
-excluded from Git and, after a yes, how: a line in `.gitignore`, or an
-exclusion in that clone only. The skills need Git
-and nothing else: no host such as GitHub, no issue, label, commit status or
-branch rule, and they do not fix how a repository arranges its branches.
-`skills/pgv-build/references/records.md` describes the files.
+There is no custom `.pgv/`, `.contracts/`, or `models.md` file anywhere.
+Guaranteed results live in commit/PR history, intentionally unverified product
+gaps live in the project's Issue tracker, and model choices are confirmed
+interactively at the start of each run.
 
 ## Layout
 
 ```text
-skills/<name>/SKILL.md      one folder for each skill, complete by itself
-shared/pgv/                 the source of the files that the pgv skills share
-tools/sync-pgv-shared.sh    copies shared/pgv/ into the skills; --check compares
+skills/<name>/SKILL.md    one self-contained folder per skill
+shared/workflow/          source of truth for shared routing and execution guides
+tools/sync-shared.sh      copies shared/workflow/ into each skill; --check verifies
 ```
 
-Edit a shared file in `shared/pgv/`, then run `tools/sync-pgv-shared.sh`.
+Edit shared files under `shared/workflow/`, then run `tools/sync-shared.sh`.
 
 ## Install
 
-Link each skill folder into the directory your agent reads skills from. Link
-the folder, not the `SKILL.md` file.
+Link each skill folder (not `SKILL.md`) into your agent's skills directory:
 
 ```bash
-for s in pgv-build pgv-integrate; do
+for s in contract-deliver ship; do
   ln -s "$PWD/skills/$s" ~/.claude/skills/$s     # Claude Code
-  ln -s "$PWD/skills/$s" ~/.agents/skills/$s     # Codex
+  ln -s "$PWD/skills/$s" ~/.codex/skills/$s      # Codex
 done
 ```
