@@ -42,12 +42,12 @@ Read [`references/protocol.md`](references/protocol.md) for the exact message an
 ## Step 2: Plan execution, build, and prepare checks (`Deliver` session)
 
 1. Plan execution briefly before you edit code. Do not ask the user again. Keep the plan simple and avoid artificial multi-stage graphs.
-2. Use one session (`Deliver` directly) by default. Keep all edits in one session when changes touch shared files or need tight internal coordination. Also use one session when changes fit cleanly in one pass.
-3. Start parallel worker sessions only when all three conditions below are true:
-   - **Disjoint file ownership:** No two active workers edit the same file. If a shared type, interface, or protocol must change, land that boundary in `Deliver` first.
-   - **Substantial self-contained unit:** Each worker owns a substantial module, component, crate, or independent test suite. Do not split 1 or 2 small files.
-   - **No dependency on active workers:** Each worker can freely read current repository code and landed interfaces anywhere in the repository. A worker must not depend on the unfinished internals of another active worker.
-4. Use only a shallow structure: optional shared boundary in `Deliver`, then parallel workers, then integration in `Deliver`.
+2. You can work in one session (`Deliver` directly) or start parallel worker sessions when you judge that parallel work helps.
+3. Before you start parallel workers, consider these conditions:
+   - **Disjoint file ownership:** Avoid edits to the same file by two active workers. If a shared type, interface, or protocol must change, land that boundary in `Deliver` first.
+   - **Substantial self-contained unit:** Assign each worker a substantial module, component, crate, or independent test suite. Avoid splits of 1 or 2 small files.
+   - **No dependency on active workers:** Each worker can freely read current repository code and landed interfaces anywhere in the repository. Keep each worker independent of the unfinished internals of another active worker.
+4. Keep parallel work shallow: optional shared boundary in `Deliver`, then parallel workers, then integration in `Deliver`.
 5. Use the `Deliver` model slot and the [Worker brief](references/protocol.md#worker-brief) for each parallel worker.
 6. Make sure that parallel workers obey these limits:
    - Do not edit files outside assigned paths (or use an isolated branch that `Deliver` merges).

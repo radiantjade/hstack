@@ -9,7 +9,7 @@ Two skills operate on two separate cadences:
 
 | Skill | Cadence | Sessions | Summary |
 |---|---|---|---|
-| `contract-deliver` | Per change (parallel) | `Contract`, `Deliver` (+ optional parallel workers) | Lock a 1-page **Contract** (*what* and *what coverage*), plan execution with disjoint parallel workers only when needed, audit and freeze checks before execution, deliver deterministically, and file concrete **Out-of-Contract** gaps as Issues |
+| `contract-deliver` | Per change (parallel) | `Contract`, `Deliver` (+ optional parallel workers) | Lock a 1-page **Contract** (*what* and *what coverage*), plan execution with optional parallel workers, audit and freeze checks before execution, deliver deterministically, and file concrete **Out-of-Contract** gaps as Issues |
 | `ship` | Per **Exposure** level (`staging`, `beta`, `release`, or `prod`) | `Ship`, `Fix` (on failure) | Read open Issues and commits since the previous `ship`, close `Obsolete` and `Covered` items, run required checks, start `Fix` sessions on failure, and record a clean checkpoint |
 
 This workflow uses no `.pgv/`, `.contracts/`, or `models.md` files anywhere.

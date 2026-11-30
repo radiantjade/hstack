@@ -35,7 +35,7 @@ Worktree: <worktree path> on branch <branch> (from <base ref> @ <base sha>)
 <locked 1-page Contract verbatim>
 
 Instructions:
-1. Plan execution briefly before you edit code. Use one session by default. Use parallel workers only for disjoint, self-contained units that do not depend on another active worker's internals.
+1. Plan execution briefly before you edit code. You can work in one session or start parallel workers when parallel work helps (consider disjoint file ownership, substantial units, and independence from other active workers).
 2. Implement the change and prepare checks for C1..Cn only.
 3. Before you run slow or costly checks, send the 1:1 Check Mapping to Contract and wait for FREEZE.
 4. Run only In-Contract checks (and compile or type checks needed to run them). Do not chase Out-of-Contract items.
@@ -44,7 +44,7 @@ Instructions:
 
 ## Worker brief
 
-Use this brief only when `Deliver` starts a parallel worker session in Step 2:
+Use this brief when `Deliver` starts a parallel worker session in Step 2:
 
 ```markdown
 Role: Deliver worker (owned by Deliver session)
