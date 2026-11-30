@@ -1,87 +1,72 @@
 # Model routing
 
-Keep model assignments in `shared/workflow/model-routing.md` and harness launch
-details in `shared/workflow/execution/`. Run `tools/sync-shared.sh` after editing.
+Keep model assignments in `shared/workflow/model-routing.md`.
+Keep harness launch details in `shared/workflow/execution/`.
+After you edit files under `shared/workflow/`, run `tools/sync-shared.sh`.
 
 ## Model slots per skill
 
-Each skill uses two model slots—show and ask **only the two roles of the active
-skill** (never mention `Ship`/`Fix` inside `contract-deliver`, and never mention
-`Contract`/`Deliver` inside `ship`):
+Each skill uses two model slots.
+Show and ask **only the two roles of the active skill**.
+Do not mention `Ship` or `Fix` inside `contract-deliver`.
+Do not mention `Contract` or `Deliver` inside `ship`.
 
-| Skill | Reviewer / coordinator (`xhigh`) | Executor (`high` / `medium`) |
+| Skill | Reviewer or coordinator (`xhigh`) | Executor (`high` or `medium`) |
 |---|---|---|
-| `contract-deliver` | **`Contract`** — scoping guarantees, auditing & freezing tests | **`Deliver`** (+ any parallel `Deliver` workers) — planning execution, implementing, running frozen tests |
-| `ship` | **`Ship`** — triaging open Issues for Exposure, running checks | **`Fix`** — repairing failed Ship checks |
+| `contract-deliver` | **`Contract`** — set guarantee scope, audit checks, freeze checks | **`Deliver`** (+ parallel `Deliver` workers) — plan execution, write code, run frozen checks |
+| `ship` | **`Ship`** — triage open Issues for Exposure, run checks | **`Fix`** — repair failed Ship checks |
 
-Assigning different model families to the two slots adds cross-model independence
-for audits/verification; assigning the same family keeps execution uniform and
-fast. When both slots use one family, do not claim cross-model diversity.
+Different model families in the two slots give cross-model independence for audits.
+One model family in both slots keeps execution uniform and fast.
+When both slots use one family, do not claim cross-model diversity.
 
 ## Confirm at start
 
-Do **not** create, read, or persist a `models.md` (or any saved model config
-file) on disk. Ask cleanly on **every invocation** for any active role the user
-did not already name in the prompt:
+Do **not** create, read, or save `models.md` or any model config file on disk.
+Ask cleanly on **every run** for any active role that the user did not name in the prompt:
 
-1. If the user explicitly specified a role's model/effort for this run, apply it
-   directly without re-asking for that role.
-2. For any remaining active role(s) (`Contract` and `Deliver` in
-   `contract-deliver`; `Ship` and `Fix` in `ship`), ask once using the host's
-   interactive multiple-choice question tool (e.g. `ask_question`; plain-text
-   choices only if the host has no question dialog)—one question per unspecified
-   active role, recommended choice first:
-   - In T3 Code, offer the current thread's provider first alongside other
-     available providers from `orchestrator_capabilities`.
-   - In a native harness, offer that harness's recommended choice first,
-     followed by other supported models/tiers.
-3. Before launching an untested custom model or effort that the user typed in,
-   smoke-test it once with a one-line prompt per its execution guide.
+1. If the user named a model and effort for a role in the prompt, use that choice directly.
+2. For each unspecified active role (`Contract` and `Deliver` in `contract-deliver`, or `Ship` and `Fix` in `ship`), ask once with the host question tool (such as `ask_question`). Use plain-text choices only when the host has no question dialog.
+3. Ask one short question per unspecified active role and put the recommended choice first:
+   - In T3 Code, list the provider of the current thread first, then other available providers from `orchestrator_capabilities`.
+   - In a native harness, list the recommended choice of that harness first, then other supported models or tiers.
+4. If the user types an untested custom model or effort, do a one-line smoke test first. Use its execution guide.
 
 ## Recommended defaults
 
-Match the host harness when recommending the primary slot; in T3 Code, prefer the
-current thread's configured provider first (cross-provider threads are supported).
+Match the host harness for the primary recommendation.
+In T3 Code, recommend the configured provider of the current thread first (cross-provider threads are supported).
 
-| Harness | `Contract` / `Ship` (`xhigh`) | `Deliver` / `Fix` (`high` / `medium`) |
+| Harness | `Contract` or `Ship` (`xhigh`) | `Deliver` or `Fix` (`high` or `medium`) |
 |---|---|---|
 | Antigravity (`agy`) | Gemini 4 Neon (`gemini-4-neon`) · `xhigh` | Gemini 4 Neon (`gemini-4-neon`) · `high` |
 | Codex | GPT-6.2 Sol (`gpt-6.2-sol`) · `xhigh` · `fast` tier | GPT-6.2 Sol (`gpt-6.2-sol`) · `high` · `fast` tier |
 | Claude Code | Claude Opus 5.5 (`claude-opus-5-5`) · `xhigh` | Claude Opus 5.5 (`claude-opus-5-5`) · `medium` |
 
-**Codex service tier:** use `fast` (`serviceTier: "priority"` in T3 Code;
-`-c 'service_tier="fast"'` in Codex CLI). Use `ultrafast` only when the user
-explicitly asks for it.
+For Codex, use the `fast` tier (`serviceTier: "priority"` in T3 Code, or `-c 'service_tier="fast"'` in Codex CLI).
+Use `ultrafast` only when the user explicitly requests `ultrafast`.
 
 ## Persistent sessions and continuity
 
-- `Contract` and `Deliver` are **two persistent interactive sessions** for the
-  life of one `contract-deliver` run. Keep both sessions alive and reuse their
-  thread/session IDs so `Contract` remembers every audit decision and never
-  resets goalposts.
-- `Ship` is **one persistent interactive session** for an exposure check. Each
-  `Fix` session runs in its own clean session/worktree for the failed check(s).
-- If a selected model, effort, or isolation mode is unavailable, stop and report
-  instead of silently substituting.
+- Keep `Contract` and `Deliver` as **two persistent interactive sessions** for the full `contract-deliver` run. Reuse both session IDs so `Contract` remembers every audit decision.
+- Keep `Ship` as **one persistent interactive session** for one Exposure check. Start each `Fix` session in a clean session and worktree for the failed checks.
+- If a selected model, effort, or isolation mode is unavailable, stop and report the error. Do not substitute another option silently.
 
-### Resuming an interrupted session
+### Resume an interrupted session
 
-When a session stops mid-turn (lost connection, server restart, killed process,
-timeout):
+When a session stops mid-turn (because of a lost connection, server restart, killed process, or timeout):
 
-1. Inspect the working tree, logs, and any live remote command before acting.
-2. Resume that exact session ID using its execution guide with a short status
-   message rather than spawning a duplicate owner.
-3. Spawn a replacement only if the session cannot be resumed, passing what step 1
-   found.
+1. Examine the work tree, logs, and any active remote command before you act.
+2. Resume that exact session ID per its execution guide with a short status message. Do not start a duplicate owner.
+3. Start a replacement session only when the old session cannot resume, and pass what step 1 found.
 
 ## Execution guides
 
-Read the guide matching the active session host and provider:
+Read the guide that matches the active session host and provider:
 
-| Host / Provider | Guide |
+| Host or provider | Guide |
 |---|---|
-| T3 Code (any underlying provider) | [t3-code.md](execution/t3-code.md) |
-| Antigravity (CLI & App) | [antigravity.md](execution/antigravity.md) |
-| Claude Code (CLI & Desktop) | [claude-code.md](execution/claude-code.md) |
-| Codex (CLI & Desktop) | [codex.md](execution/codex.md) |
+| T3 Code (any base provider) | [t3-code.md](execution/t3-code.md) |
+| Antigravity (CLI and App) | [antigravity.md](execution/antigravity.md) |
+| Claude Code (CLI and Desktop) | [claude-code.md](execution/claude-code.md) |
+| Codex (CLI and Desktop) | [codex.md](execution/codex.md) |

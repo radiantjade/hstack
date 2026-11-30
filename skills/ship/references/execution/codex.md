@@ -1,24 +1,21 @@
 # Codex execution
 
-Use the assigned model, effort, and checkout from
-[model-routing.md](../model-routing.md).
+Use the assigned model, effort, and checkout from [`model-routing.md`](../model-routing.md).
 
-**Service tier:** always pass `-c 'service_tier="fast"'` (or T3 Code
-`serviceTier: "priority"`) unless the user explicitly asks for `ultrafast` or
-another tier, so local `~/.codex/config.toml` defaults cannot silently burn
-`ultrafast` quota.
+Always pass `-c 'service_tier="fast"'` (or T3 Code `serviceTier: "priority"`) unless the user explicitly requests `ultrafast` or another tier.
+This flag prevents local `~/.codex/config.toml` defaults from silent `ultrafast` quota use.
 
 ## CLI
 
-For a persistent interactive session in the target checkout/worktree, use the
-host's native thread launcher and keep both thread IDs. To deliver a queued
-message to an existing thread from the shell:
+For a persistent interactive session in the target worktree, use the native thread launcher of the host.
+Keep both thread IDs.
+To send a queued message to an active thread from the shell, run this command:
 
 ```bash
 codex queue --thread "$thread_id" --resume --message "$text"
 ```
 
-For a headless turn (e.g., cross-harness invocation):
+For a headless turn (such as a cross-harness call), run `codex exec`:
 
 ```bash
 codex exec -m "$model" \
@@ -29,7 +26,7 @@ codex exec -m "$model" \
 
 Record `thread_id` from the first `--json` `thread.started` event.
 
-**Resume an interrupted turn:**
+To resume an interrupted turn, run `codex exec resume`:
 
 ```bash
 codex exec resume -m "$model" \
@@ -40,7 +37,6 @@ codex exec resume -m "$model" \
 
 ## Desktop GUI
 
-Create a thread in the target checkout/worktree with the assigned model, effort,
-and service tier (`create_thread`), keep the thread ID, and exchange messages via
-`send_message_to_thread`. Use a Codex desktop thread whenever a check requires
-Browser Use or Computer Use.
+Create a thread in the target checkout or worktree with the assigned model, effort, and service tier (`create_thread`).
+Keep the thread ID and send messages with `send_message_to_thread`.
+Use a Codex desktop thread whenever a check requires Browser Use or Computer Use.

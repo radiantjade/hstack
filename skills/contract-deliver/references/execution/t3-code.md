@@ -1,20 +1,16 @@
 # T3 Code execution
 
-Use this guide when running inside a T3 Code thread. T3 hosts persistent
-top-level threads (`Contract`, `Deliver`, `Ship`, `Fix`), each with its own
-provider, model, and workspace binding.
+Use this guide when you run inside a T3 Code thread.
+T3 Code hosts persistent top-level threads (`Contract`, `Deliver`, `Ship`, and `Fix`).
+Each thread keeps its own provider, model, and workspace setup.
 
-## Launch a persistent session
+## Start a persistent session
 
-1. Call `orchestrator_capabilities` once if needed to verify available providers,
-   models, and option keys (`reasoningEffort`, `serviceTier`, etc.).
-   - For Codex models, pass `serviceTier: "priority"` (`fast`) unless the user
-     explicitly asks for another tier.
-2. Call `t3_thread_launch` to create a top-level thread:
-   - **`Contract` or `Ship` session** (reads the repo, does not edit product code):
-     bind `workspaceStrategy: { "type": "root" }` (or omit `workspaceStrategy`).
-   - **`Deliver` or `Fix` session** (edits code in isolation): bind an isolated
-     worktree before the agent starts:
+1. Call `orchestrator_capabilities` once if needed to check available providers, models, and option keys (`reasoningEffort`, `serviceTier`).
+2. For Codex models, pass `serviceTier: "priority"` (`fast`) unless the user explicitly requests another tier.
+3. Call `t3_thread_launch` to create a top-level thread:
+   - For a `Contract` or `Ship` session (read-only product code), set `workspaceStrategy: { "type": "root" }` or omit `workspaceStrategy`.
+   - For a `Deliver` or `Fix` session (isolated code edits), bind an isolated worktree before the agent starts:
 
      ```json
      {
@@ -24,33 +20,24 @@ provider, model, and workspace binding.
      }
      ```
 
-     Use `startFromOrigin: true` with `origin/<default>` for independent work on
-     a remote default branch; use `startFromOrigin: false` with the local base
-     when building on local commits.
-3. Include the launcher's `threadId`, role (`Contract`, `Deliver`, `Ship`, or
-   `Fix`), and brief in `message`. Keep the returned `threadId` and `link`.
-   Reference threads in user-facing replies using their verbatim `link`.
+   - Use `startFromOrigin: true` with `origin/<default>` for independent work on a remote default branch. Use `startFromOrigin: false` with the local base when you build on local commits.
+4. Put the launcher `threadId`, role (`Contract`, `Deliver`, `Ship`, or `Fix`), and brief in `message`.
+5. Keep the returned `threadId` and `link`. Refer to threads in user replies with their exact `link`.
 
 ## Exchange messages
 
-- Send briefs, test submissions, audit verdicts (`FREEZE` / `REVISE`),
-  escalations, and final results with `t3_thread_send` (`mode: "queue"`).
-- Give each distinct message a unique `clientRequestId` (reuse the same key only
-  when retrying a failed send).
-- Reuse the same `Contract` and `Deliver` `threadId`s throughout the run so
-  context stays continuous.
-- Read the other thread with `t3_thread_read` only when verifying delivery or
-  inspecting an interrupted run; avoid polling loops.
-- Handle any T3 authorization prompt in the thread that raises it.
+- Send briefs, check submissions, audit verdicts (`FREEZE` or `REVISE`), escalations, and final results with `t3_thread_send` (`mode: "queue"`).
+- Give each distinct message a unique `clientRequestId`. Reuse the same key only when you retry a failed send.
+- Reuse the same `Contract` and `Deliver` `threadId` values throughout the run so context stays continuous.
+- Call `t3_thread_read` only to confirm delivery or examine an interrupted run. Do not poll in a loop.
+- Answer any T3 authorization prompt in the thread that raises it.
 
 ## Parallel worker sub-sessions (inside `Deliver`)
 
-When `Deliver` fans out parallel workers in Step 2, keep them as child
-subagents of `Deliver` rather than launching top-level threads:
+When `Deliver` starts parallel workers in Step 2, keep them as child subagents of `Deliver`.
+Do not start top-level threads for internal workers.
 
-- Use the harness's native subagent tool when staying on `Deliver`'s own
-  provider/model, or `delegate_task` (`mode: "async"`) when changing provider,
-  model, options, or requesting `isolation: "worktree"`.
-- With `isolation: "shared"`, enforce disjoint owned paths in each worker brief
-  and keep final builds/commits in `Deliver`. With `isolation: "worktree"`,
-  merge each worker's branch back into `Deliver`'s worktree.
+- Use the native subagent tool of the harness when the worker uses the same provider and model as `Deliver`.
+- Use `delegate_task` (`mode: "async"`) when you change provider, model, or options, or when you request `isolation: "worktree"`.
+- With `isolation: "shared"`, put disjoint owned paths in each worker brief and keep final builds and commits in `Deliver`.
+- With `isolation: "worktree"`, merge each worker branch back into the `Deliver` worktree.
