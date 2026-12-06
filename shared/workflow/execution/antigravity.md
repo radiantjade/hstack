@@ -17,15 +17,15 @@ The default agent, built-in subagents, and skills stay at 1x.
 
 Start a persistent session with `invoke_subagent`:
 
-- For a `Contract` or `Ship` session (`Workspace: "inherit"`):
+- For an `Audit` or `Ship` session (`Workspace: "inherit"`):
 
   ```json
   {
     "TypeName": "self",
-    "Role": "Contract: <slug>",
+    "Role": "Audit: <slug>",
     "Workspace": "inherit",
     "Model": "inherit",
-    "Prompt": "<Contract or Ship brief>"
+    "Prompt": "<Audit or Ship brief>"
   }
   ```
 
@@ -62,7 +62,7 @@ agy --sandbox --mode accept-edits --model gemini-4-neon --effort high \
   --output-format json -p "$prompt"
 ```
 
-For read-only `Contract` or `Ship` turns, pass `--mode plan` and `--settings '{"permissions":{"deny":["write_file(*)"]}}'`.
+For read-only `Audit` or `Ship` turns, pass `--mode plan` and `--settings '{"permissions":{"deny":["write_file(*)"]}}'`.
 Record `conversation_id` from the JSON output (or the first `stream-json` `init` event).
 
 To resume an interrupted turn, pass `--conversation`:

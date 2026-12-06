@@ -22,7 +22,7 @@ Read [`references/protocol.md`](references/protocol.md) for triage, `Fix` brief,
 
 ## Session roles
 
-- **Active discussion session:** Confirm the `Ship` and `Fix` models per [`model-routing.md`](references/model-routing.md#confirm-at-start). Start one dedicated `Ship` session with the target ref and the Exposure level. Send the session link to the user so the active discussion stays clean. If you are in a new session opened only for this ship, confirm the two models. Then act directly as the `Ship` session.
+- **Active discussion session:** Select the `Ship` and `Fix` models per [`model-routing.md`](references/model-routing.md#select-at-start). Start one dedicated `Ship` session with the target ref and the Exposure level. Send the session link to the user so the active discussion stays clean. If you are in a new session opened only for this ship, select the two models. Then act directly as the `Ship` session.
 - **`Ship` session:** Own Steps 1 through 5. Keep product code read-only. Start a **`Fix`** session whenever product code needs a repair.
 - **`Fix` session:** Repair the failed checks in your assigned worktree. Prove that the failed checks and directly affected checks pass. Commit your changes and report back to `Ship`.
 

@@ -1,15 +1,15 @@
 # T3 Code execution
 
 Use this guide when you run inside a T3 Code thread.
-T3 Code hosts persistent top-level threads (`Contract`, `Deliver`, `Ship`, and `Fix`).
+T3 Code hosts persistent top-level threads (`Audit`, `Deliver`, `Ship`, and `Fix`).
 Each thread keeps its own provider, model, and workspace setup.
 
 ## Start a persistent session
 
-1. Call `orchestrator_capabilities` once if needed to check available providers, models, and option keys (`reasoningEffort`, `serviceTier`).
+1. Call `orchestrator_capabilities` once if needed to list available providers, models, and option keys (`reasoningEffort`, `serviceTier`).
 2. For Codex models, pass `serviceTier: "priority"` (`fast`) unless the user explicitly requests another tier.
 3. Call `t3_thread_launch` to create a top-level thread:
-   - For a `Contract` or `Ship` session (read-only product code), set `workspaceStrategy: { "type": "root" }` or omit `workspaceStrategy`.
+   - For an `Audit` or `Ship` session (read-only product code), set `workspaceStrategy: { "type": "root" }` or omit `workspaceStrategy`.
    - For a `Deliver` or `Fix` session (isolated code edits), bind an isolated worktree before the agent starts:
 
      ```json
@@ -21,15 +21,16 @@ Each thread keeps its own provider, model, and workspace setup.
      ```
 
    - Use `startFromOrigin: true` with `origin/<default>` for independent work on a remote default branch. Use `startFromOrigin: false` with the local base when you build on local commits.
-4. Put the launcher `threadId`, role (`Contract`, `Deliver`, `Ship`, or `Fix`), and brief in `message`.
+4. Put the origin `threadId`, role (`Audit`, `Deliver`, `Ship`, or `Fix`), and brief in `message`.
 5. Keep the returned `threadId` and `link`. Refer to threads in user replies with their exact `link`.
 
 ## Exchange messages
 
-- Send briefs, check submissions, audit verdicts (`FREEZE` or `REVISE`), escalations, and final results with `t3_thread_send` (`mode: "queue"`).
+- Send briefs, check submissions, audit verdicts (`FREEZE` or `REVISE`), escalations, and final reports with `t3_thread_send` (`mode: "queue"`).
 - Give each distinct message a unique `clientRequestId`. Reuse the same key only when you retry a failed send.
-- Reuse the same `Contract` and `Deliver` `threadId` values throughout the run so context stays continuous.
-- Call `t3_thread_read` only to confirm delivery or examine an interrupted run. Do not poll in a loop.
+- Reuse the same `Audit` and `Deliver` `threadId` values throughout the run so context stays continuous.
+- When `Audit` finishes Step 5 (or escalates an `Impossible` item), send the report back to the origin `threadId` with `t3_thread_send` (`mode: "queue"`).
+- Call `t3_thread_read` only to check delivery or examine an interrupted run. Do not poll in a loop.
 - Answer any T3 authorization prompt in the thread that raises it.
 
 ## Parallel worker sub-sessions (inside `Deliver`)
