@@ -5,34 +5,39 @@ Keep every message concise and structured so neither session drifts outside the 
 
 ## Contract format
 
-Present two parts to the user in Step 1, then open an approval question card (`ask_question`) with `fire` first:
-
-1. **Plain summary (4 to 5 short lines, user's language, no jargon):**
-   - What changes for the user or system
-   - What tests or real runs prove completion
-   - What stays out of scope for now
-   - Agreed `Audit` and `Deliver` models
-
-2. **Full 1-page `Contract`** (passed verbatim to `Audit` and `Deliver`):
+Present one scannable 4-section `Contract` in Step 1 (about 15 to 20 lines total, short plain active sentences, no dense prose or symbol soup):
 
 ```markdown
 # Contract: <short title>
 
-Base: `<branch>` at `<short-sha>` (target repo: `<path>`)
+## 1. Goal (What changes)
+<2 to 3 short plain sentences that any reader can understand at once.>
 
-## In-Contract (guaranteed deterministically)
-- **C1.** <observable behavior / metric> — verify via <command / test / scenario>
-- **C2.** <observable behavior / metric> — verify via <command / test / scenario>
+## 2. In-Contract (guaranteed deterministically)
+- C1. <1 to 2 short sentences of observable behavior or metric>. (Check: <command / test / environment>)
+- C2. <1 to 2 short sentences of observable behavior or metric>. (Check: <command / test / environment>)
 
-## Out-of-Contract (probabilistic — unverified in this delivery)
+## 3. Out-of-Contract (probabilistic — unverified in this delivery)
 - <adjacent path or caller found in code, e.g. ublk path>
-- <failure mode / edge excluded for now>
+- <failure mode or scope excluded for now>
 - Baseline defects not introduced by this change
+
+## 4. Base and Models
+- Base: `<repo>` `<branch>` at `<short-sha>`
+- Audit: <provider / model / effort>
+- Deliver: <provider / model / effort>
 ```
 
-Approval question card (`ask_question`):
-- `(Recommended) fire — lock Contract and start Audit`
-- `Revise Contract scope`
+### Visual sheet (when the host supports inline HTML, such as T3 Code `html_render`)
+
+Render the same four sections as one minimal monochrome technical sheet instead of plain text:
+
+- Layout: transparent background, thin hairline horizontal dividers (`1px solid var(--border)`), zero outer or nested cards, zero rounded pills, and zero bright highlight badges on `C1..Cn`.
+- Palette: use only `var(--foreground)`, `var(--muted-foreground)`, and `var(--border)` so dark and light themes both keep full text contrast. Never put small text in `--destructive` or `--accent-foreground`.
+- Section 1: 2 to 3 short plain sentences plus one clean sharp-cornered (`rx="0"`) inline SVG architecture or flow diagram (solid vs. dashed lines, monochrome).
+- Section 2: borderless hairline table with plain monospace `C1..Cn` labels on the left and short behavior plus check lines on the right.
+- Sections 3 and 4: two-column layout with a plain list for `Out-of-Contract` and a compact key-value table for Base and Models.
+- Preview in both `dark` and `light` modes with `html_preview` before calling `html_render`. Pass the plain Markdown version verbatim inside `Audit brief` and `Deliver brief`.
 
 ## Audit brief
 

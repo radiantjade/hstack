@@ -33,10 +33,8 @@ Read [`references/protocol.md`](references/protocol.md) for the exact message an
 5. Define **What** as the exact observable behavior, numbers, or outputs that prove completion.
 6. Define **What coverage** as the **In-Contract** inputs, environments, and failure modes. Put the adjacent paths from step 2 in **Out-of-Contract**.
 7. Agree the `Audit` and `Deliver` models per [`model-routing.md`](references/model-routing.md#select-at-start) before `fire` (at the start of Step 1 or alongside the `Contract`).
-8. Present two parts to the user in order ([`references/protocol.md`](references/protocol.md#contract-format)):
-   - First, a plain summary in the user's language (4 to 5 short lines, no jargon). State what changes, what must pass, what stays out of scope, and the agreed models.
-   - Second, the full 1-page `Contract` for the record and for `Audit` and `Deliver`.
-9. Ask for approval (`fire`) with the host question tool (such as `ask_question`, with `fire` first). Use plain text only when the host has no question dialog. When the host hides reply text until the question closes, show both parts first (for example, with `send_to_user`). Then open the question card.
+8. Present the Contract in four clean sections ([`references/protocol.md`](references/protocol.md#contract-format)): what changes, `In-Contract` (`C1..Cn` with checks), `Out-of-Contract`, and base and models. Use short, plain, active sentences in the user's language (about 15 to 20 lines total, no dense prose or symbol soup). When the host supports inline HTML (such as `html_render`), render one clean monochrome technical sheet with a simple SVG flow diagram instead of plain text.
+9. Ask for approval (`fire`). Use the host question tool (such as `ask_question`, with `fire` first) in text-only hosts. After inline HTML rendering, ask in one short line below the rendered view so the question card does not hide the diagram.
 10. After the user approves (`fire`), start one persistent `Audit` session in the target repository (read-only checkout) with the [Audit brief](references/protocol.md#audit-brief). Include the locked `Contract`, 3 to 5 short `Decision context` lines from the discussion, the approved base ref, the agreed `Deliver` model, and this origin session ID.
 11. Send the `Audit` session link to the user. Resolve all downstream work without user input unless an item proves structurally **Impossible**.
 

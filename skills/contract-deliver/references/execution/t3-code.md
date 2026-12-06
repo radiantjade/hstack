@@ -32,6 +32,7 @@ Each thread keeps its own provider, model, and workspace setup.
 - When `Audit` finishes Step 5 (or escalates an `Impossible` item), send the report back to the origin `threadId` with `t3_thread_send` (`mode: "queue"`).
 - Call `t3_thread_read` only to check delivery or examine an interrupted run. Do not poll in a loop.
 - Answer any T3 authorization prompt in the thread that raises it.
+- In Step 1 of `contract-deliver`, preview the monochrome 4-section HTML sheet with `html_preview` (dark and light) and show it inline with `html_render` before asking for `fire`.
 
 ## Parallel worker sub-sessions (inside `Deliver`)
 
