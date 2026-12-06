@@ -5,8 +5,15 @@ Keep every message concise and structured so neither session drifts outside the 
 
 ## Contract format
 
-Present this 1-page `Contract` to the user in Step 1.
-Keep the text short so the user can scan it in under 30 seconds.
+Present two parts to the user in Step 1, then open an approval question card (`ask_question`) with `fire` first:
+
+1. **Plain summary (4 to 5 short lines, user's language, no jargon):**
+   - What changes for the user or system
+   - What tests or real runs prove completion
+   - What stays out of scope for now
+   - Agreed `Audit` and `Deliver` models
+
+2. **Full 1-page `Contract`** (passed verbatim to `Audit` and `Deliver`):
 
 ```markdown
 # Contract: <short title>
@@ -22,6 +29,10 @@ Base: `<branch>` at `<short-sha>` (target repo: `<path>`)
 - <failure mode / edge excluded for now>
 - Baseline defects not introduced by this change
 ```
+
+Approval question card (`ask_question`):
+- `(Recommended) fire — lock Contract and start Audit`
+- `Revise Contract scope`
 
 ## Audit brief
 
