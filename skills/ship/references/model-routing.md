@@ -1,22 +1,18 @@
 # Model routing
 
-Keep model assignments in `shared/workflow/model-routing.md`.
+Keep shared `ship` model assignments in `shared/workflow/model-routing.md`.
 Keep harness start details in `shared/workflow/execution/`.
 After you edit files under `shared/workflow/`, run `tools/sync-shared.sh`.
 
-## Model slots per skill
+## Model slots
 
-Each skill uses two model slots.
-Show and ask **only the two roles of the active skill**.
-Do not mention `Ship` or `Fix` inside `contract-deliver`.
-Do not mention `Audit` or `Deliver` inside `ship`.
+`ship` uses two model slots:
 
 | Skill | Reviewer or coordinator (`xhigh`) | Executor (`high` or `medium`) |
 |---|---|---|
-| `contract-deliver` | **`Audit`** — start and track `Deliver`, audit and freeze checks, accept delivery, file Issues | **`Deliver`** (+ parallel `Deliver` workers) — plan execution, write code, run frozen checks |
 | `ship` | **`Ship`** — triage open Issues for Exposure, run checks | **`Fix`** — repair failed Ship checks |
 
-Different model families in the two slots give cross-model independence for audits.
+Different model families in the two slots give cross-model independence for checks.
 One model family in both slots keeps execution uniform and fast.
 When both slots use one family, do not claim cross-model diversity.
 
@@ -26,7 +22,7 @@ Do **not** create, read, or save `models.md` or any model config file on disk.
 Ask cleanly on **every run** for any active role that the user did not name in the prompt:
 
 1. If the user named a model and effort for a role in the prompt, use that choice directly.
-2. For each unspecified active role (`Audit` and `Deliver` in `contract-deliver`, or `Ship` and `Fix` in `ship`), ask once with the host question tool (such as `ask_question`). Use plain-text choices only when the host has no question dialog.
+2. For each unspecified active role (`Ship`, `Fix`), ask once with the host question tool (such as `ask_question`). Use plain-text choices only when the host has no question dialog.
 3. Ask one short question per unspecified active role and put the recommended choice first:
    - In T3 Code, list the provider of the current thread first, then other available providers from `orchestrator_capabilities`.
    - In a native harness, list the recommended choice of that harness first, then other supported models or tiers.
@@ -37,7 +33,7 @@ Ask cleanly on **every run** for any active role that the user did not name in t
 Match the host harness for the primary recommendation.
 In T3 Code, recommend the configured provider of the current thread first (T3 Code also supports cross-provider threads).
 
-| Harness | `Audit` or `Ship` (`xhigh`) | `Deliver` or `Fix` (`high` or `medium`) |
+| Harness | `Ship` (`xhigh`) | `Fix` (`high` or `medium`) |
 |---|---|---|
 | Antigravity (`agy`) | Gemini 4 Neon (`gemini-4-neon`) · `xhigh` | Gemini 4 Neon (`gemini-4-neon`) · `high` |
 | Codex | GPT-6.2 Sol (`gpt-6.2-sol`) · `xhigh` · `fast` tier | GPT-6.2 Sol (`gpt-6.2-sol`) · `high` · `fast` tier |
@@ -48,8 +44,8 @@ Use `ultrafast` only when the user explicitly requests `ultrafast`.
 
 ## Persistent sessions and continuity
 
-- Keep `Audit` and `Deliver` as **two persistent interactive sessions** for the full post-fire `contract-deliver` run. Reuse both session IDs so `Audit` remembers every check decision.
 - Keep `Ship` as **one persistent interactive session** for one Exposure check. Start each `Fix` session in a clean session and worktree for the failed checks.
+- Enforce role-prefixed titles on spawned sessions (`Ship: <short title>`, `Fix: <short title>`), and keep the active discussion thread's existing title unchanged.
 - If a selected model, effort, or isolation mode is unavailable, stop and report the error. Do not substitute another option silently.
 
 ### Resume an interrupted session

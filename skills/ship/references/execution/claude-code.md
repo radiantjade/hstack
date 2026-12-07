@@ -4,7 +4,7 @@ Use the assigned model, effort, and checkout from [`model-routing.md`](../model-
 
 ## CLI
 
-Start a persistent interactive background session from the target checkout or worktree:
+Start a persistent interactive background session from the target checkout or worktree using the role prefix in `--name` (`Ship: <short title>` or `Fix: <short title>`):
 
 ```bash
 claude --bg --name "$name" --model "$model" --effort "$effort" \

@@ -7,7 +7,7 @@ This flag prevents local `~/.codex/config.toml` defaults from silent `ultrafast`
 
 ## CLI
 
-For a persistent interactive session in the target worktree, use the native thread launcher of the host.
+For a persistent interactive session in the target worktree, use the native thread launcher of the host with the role prefix (`Ship: <short title>` or `Fix: <short title>`).
 Keep both thread IDs.
 To send a queued message to an active thread from the shell, run this command:
 

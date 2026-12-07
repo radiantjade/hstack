@@ -16,7 +16,7 @@ copy() {
   fi
 }
 
-for skill in contract-deliver ship; do
+for skill in ship; do
   copy model-routing.md "$skill"
   copy execution/t3-code.md "$skill"
   copy execution/antigravity.md "$skill"

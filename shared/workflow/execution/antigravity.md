@@ -17,27 +17,27 @@ The default agent, built-in subagents, and skills stay at 1x.
 
 Start a persistent session with `invoke_subagent`:
 
-- For an `Audit` or `Ship` session (`Workspace: "inherit"`):
+- For a `Ship` session (`Workspace: "inherit"`):
 
   ```json
   {
     "TypeName": "self",
-    "Role": "Audit: <slug>",
+    "Role": "Ship: <slug>",
     "Workspace": "inherit",
     "Model": "inherit",
-    "Prompt": "<Audit or Ship brief>"
+    "Prompt": "<Ship brief>"
   }
   ```
 
-- For a `Deliver` or `Fix` session (`Workspace: "branch"` for an isolated worktree):
+- For a `Fix` session (`Workspace: "branch"` for an isolated worktree):
 
   ```json
   {
     "TypeName": "self",
-    "Role": "Deliver: <slug>",
+    "Role": "Fix: <slug>",
     "Workspace": "branch",
     "Model": "inherit",
-    "Prompt": "<Deliver or Fix brief>"
+    "Prompt": "<Fix brief>"
   }
   ```
 
@@ -50,9 +50,6 @@ Keep the returned `conversationId` and send messages with `send_message`:
 An idle child wakes on the next message and keeps its context.
 Keep the child alive until the run ends, and record its branch and commit before cleanup.
 
-When `Deliver` starts parallel workers in Step 2, keep `TypeName: "self"` (1x default agent).
-Use `Workspace: "inherit"` with strict disjoint owned paths and no worker commits, or use `Workspace: "branch"` and merge the branches in `Deliver`.
-
 ## Headless CLI (`agy -p`)
 
 When another harness starts a non-interactive Antigravity turn, run this command:
@@ -62,7 +59,7 @@ agy --sandbox --mode accept-edits --model gemini-4-neon --effort high \
   --output-format json -p "$prompt"
 ```
 
-For read-only `Audit` or `Ship` turns, pass `--mode plan` and `--settings '{"permissions":{"deny":["write_file(*)"]}}'`.
+For read-only `Ship` turns, pass `--mode plan` and `--settings '{"permissions":{"deny":["write_file(*)"]}}'`.
 Record `conversation_id` from the JSON output (or the first `stream-json` `init` event).
 
 To resume an interrupted turn, pass `--conversation`:

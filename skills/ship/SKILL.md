@@ -12,7 +12,7 @@ description: >-
 # Ship
 
 Clear code for a target **Exposure** level without a full rescan from zero.
-Each `contract-deliver` run leaves parts of the product unverified and files concrete gaps as Issues.
+Prior deliveries leave parts of the product unverified and record concrete gaps as Issues.
 `ship` audits those open gaps against current code and the target Exposure.
 It closes obsolete or covered items and runs only required checks.
 It repairs failures in isolated **`Fix`** sessions and records a clean checkpoint.
