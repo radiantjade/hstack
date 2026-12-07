@@ -1,0 +1,110 @@
+---
+name: svb
+description: >-
+  Refine a Spec and Validation sheet with the user, build the change from Spec
+  alone, and validate the result independently. Use when the user invokes /svb
+  or $svb, or when a session starts with a Validator or Builder brief.
+  Discussion or edits of this skill do not start the workflow.
+---
+
+# SVB (Spec - Validate - Build)
+
+Build software from two clear, user-approved documents: **`Spec`** (what to build) and **`Validation`** (how to validate that it works in real use).
+Give **`Builder`** only `Spec`, keeping `Validation` hidden from implementation.
+Give **`Validator`** both documents with zero build history, so validation tests a build `Builder` already trusts without implementer bias or endless perfectionism.
+
+Read [`references/authoring-guide.md`](references/authoring-guide.md) before you start Phase 1.
+Read [`references/protocol.md`](references/protocol.md) for briefs, feedback, resume messages, local `.svb/` records, and reports.
+Read [`references/model-routing.md`](references/model-routing.md) before you start a background session.
+
+## Roles
+
+- **`Author` (active user session):** Continue in the user's current conversation with full prior history. Read the codebase first, then refine `Spec` and `Validation` with the user like a researcher editing a technical paper with an advisor. Agree on models, start one persistent **`Validator`** session (`Validator: <short title>`), and share its link. When `Validator` reports back, present the outcome to the user and send any resume decision back to `Validator`.
+- **`Validator` (`xhigh`, read-only product code):** Start one persistent **`Builder`** session (`Builder: <short title>`) in an isolated Git worktree from the approved base, sending `Spec` only. Run `Validation` against `Builder`'s exact committed SHA inside a separate detached checkout, manage the fix loop, update local `.svb/deferred-risks.md` when gaps exist, and report back to `Author`.
+- **`Builder` (`high` or `medium`, isolated worktree):** Own reaching full `Spec` readiness without seeing `Validation`. Build, test, and benchmark freely against `Spec` until confident that every requirement and target works for real users. Do not read `Validator`'s thread or ask for `Validation`. Treat `Validator` as an independent judge that tests your finished work, and treat each failure report as a signal of a structural flaw. Report only to `Validator`.
+
+## Phase 1: Author `Spec`, then `Validation` (`Author` and User)
+
+Read the relevant codebase before you propose or ask.
+Inspect touched paths, adjacent callers, existing behavior, and relevant prior design documents.
+Carry forward every decision already made before `/svb` started.
+
+Work like an advisor and researcher refining a technical document together:
+
+- **Respect human reading bandwidth:** Discuss one focused piece at a time when the topic has several parts. Briefly note where the current piece sits in the whole flow, then wait for the user's cue to move on or draft the final sheet.
+- **Propose depth and let the user steer:** Propose sensible depth, structure, and candidate wording from codebase facts, and let the user's adjustments set what matters. Ask about the work's target maturity only when it is unclear from the conversation and changes how deep `Validation` needs to go.
+- **Offer concrete phrasing to edit:** When an idea is broad (such as "it must be fast"), ask which condition and target matter. Offer a concrete sentence so the user can tighten the text directly.
+- **Stay grounded:** Raise only concrete ambiguities or contradictions that change how `Builder` designs or how `Validator` tests. Skip open-ended lists of theoretical caveats.
+
+### 1a. Author `Spec` (`Builder`'s lens)
+
+Finish `Spec` before `Validation`, so `Spec` states what to build rather than how to pass specific tests.
+If the user asks a validation question during Phase 1a, answer briefly and return to finishing `Spec`.
+
+1. Write for **`Builder`**: `Builder` cannot ask the user questions and fills every blank with its own assumptions. Make goals, external behavior, numeric targets, and real constraints explicit so `Builder` picks the right architecture from the start.
+2. Aim for clarity and insight over length. When one sharp principle or tradeoff settles many cases cleanly, prefer that sentence over a long list of rigid rules. See [`authoring-guide.md`](references/authoring-guide.md#part-2-authoring-spec-builders-lens).
+3. Leave internal code layout free unless an internal choice changes user behavior, defaults, cost, or tradeoffs. Keep `Validation` test setups and test-passing hints out of `Spec`.
+4. Define scope clearly: what this change covers sets how far `Validation` goes. Add **`Non-goals`** only where `Builder` could plausibly drift into an adjacent area. Skip obvious complements of the goal, and omit `Non-goals` when no real boundary confusion exists.
+5. Keep format and length flexible. A small change can be a short prose `Spec`, while a complex system change can include exact commands, outputs, and numeric bounds. Put commands, outputs, and snippets in fenced code blocks, and keep normal prose outside code blocks.
+6. Draft the readable **`Spec` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)). Use inline HTML when the host supports it, or clean Markdown otherwise. Wait for the user's approval before Phase 1b.
+
+### 1b. Author `Validation` (`Validator`'s lens) and start
+
+Enter Phase 1b after the user approves `Spec`.
+Completed `Validation` defines the user's trust boundary. Once `Validator` passes it, the user must trust that the validated scope and closely analogous flows work in real use. The user must also see clearly what stays unverified.
+
+1. Follow the same one-piece-at-a-time rhythm as Phase 1a, and wait for the user's cue before moving on or drafting the final sheet.
+2. Write for **`Validator`**: `Validator` has zero build context and runs and judges from `Spec` and `Validation` alone. Keep every requirement or numeric constraint tested in `Validation` consistent with `Spec` so `Builder` is not graded on hidden goals.
+3. Make coverage gaps visible. If any `Spec` requirement has no `Validation` item, point it out so the user adds an item or records a `Deferred Risk`.
+4. Cover the validation kinds that fit this change ([`authoring-guide.md`](references/authoring-guide.md#part-3-authoring-validation-validators-lens)):
+   - **Pass/Fail items:** behavior, integrity, error recovery, or invariants where pass and fail are clear.
+   - **Metric targets:** continuous numbers (latency, throughput, memory, or resource overhead) with a concrete environment and baseline. Add a task-specific **stop rule** defining what counts as a plateau or physical wall when optimization applies.
+5. Keep qualitative and quantitative form free: a `Validation` sheet can be purely qualitative, purely quantitative, or a mix, matching what the user wants validated.
+6. Record **`Deferred Risks`** only for real compatibility, operational, or environment risks that the user explicitly chose to defer during the discussion. Keep `Non-goals` out of `Deferred Risks`.
+7. Draft the readable **`Validation` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)).
+8. Agree on the `Validator` and `Builder` models per [`model-routing.md`](references/model-routing.md#select-at-start). Ask only for unspecified slots.
+9. Make sure Git ignores `.svb/`. If Git does not ignore `.svb/`, add `.svb/` to `.git/info/exclude` locally so tracked repository files stay untouched.
+10. After the user approves, start one persistent `Validator` session (`Validator: <short title>`) with the [`Validator brief`](references/protocol.md#validator-brief). Share its session link with the user.
+
+**Done when:** The user approved `Spec`, `Validation`, and models, `Validator` received the `Validator brief`, and the user received the `Validator` session link.
+
+## Phase 2: Blind implementation (`Validator` starts `Builder`)
+
+1. `Validator` immediately starts one persistent `Builder` session (`Builder: <short title>`) in an isolated Git worktree on a new branch from the approved base. `Validator` sends the [`Builder brief`](references/protocol.md#builder-brief), containing `Spec` only (zero lines from `Validation`).
+2. `Builder` plans briefly and implements `Spec` without asking the user again.
+3. `Builder` owns reaching full `Spec` readiness before submitting. Write and run your own tests, profiles, or dev benchmarks against `Spec` until confident that every requirement and target works for real users. Do not rely on `Validator` to catch unfinished work.
+4. Solve the real problem stated in `Spec` cleanly. Do not exploit loopholes, fabricate favorable test conditions, bypass stated constraints via side paths, or hardcode around later failure reports.
+5. Stay inside `Spec` and respect listed `Non-goals`. When `Builder` notices a real out-of-scope bug or compatibility risk, `Builder` records it for `Validator` instead of widening scope.
+6. `Builder` commits on its branch and sends `Validator` the [`Build ready`](references/protocol.md#build-ready) message (including the dev tests or measurements `Builder` ran). If `Builder` cannot meet a `Spec` target cleanly without workarounds, stop and send raw measurements and diagnosis to `Validator`.
+
+**Done when:** `Builder` committed a solution it is confident satisfies `Spec` and sent `Build ready` to `Validator`.
+
+## Phase 3: Independent validation and fix loop (`Validator` and `Builder`)
+
+1. `Validator` reads `Builder`'s exact committed SHA without editing product code. Run all validation builds, harnesses, and tests inside a **separate detached checkout or temporary worktree** of that exact commit. Avoid `Builder`'s worktree (so temporary harnesses and logs stay hidden from `Builder`) and avoid a dirty project root.
+2. `Validator` executes every item in `Validation` on the real build in the stated environment. `Validator` also inspects `Builder`'s reported dev environment and measurements to spot mismatches against `Spec`. Note any mismatch in feedback or the final report, without demanding extra developer test polish. Record the exact commands, environment, and any operational detail `Validator` chose where `Validation` stayed brief.
+3. Judge strictly against **`Spec` and `Validation`**:
+   - Fail the build if it fails a `Validation` item, violates a stated requirement or constraint in `Spec`, or crosses a `Non-goal` boundary.
+   - Do not demand features excluded by `Non-goals`. Ignore code style and out-of-scope perfectionism.
+   - If `Validator` spots a real concern outside both `Spec` and `Validation`, keep the loop closed and record it as a `Discovered Gap` for Phase 4 instead of adding new demands.
+4. **On failure:**
+   - Send [`Validation feedback`](references/protocol.md#validation-feedback) to `Builder` with only the observed failure symptoms, raw measurements, and the affected `Spec` item. Keep unseen `Validation` items and internal round limits private.
+   - `Builder` treats each failure as evidence of a structural flaw in its design or code. `Builder` fixes the root cause, tests its fix against `Spec`, commits on its branch, and sends `Build ready` again.
+   - On re-validation, `Validator` tests the fix and directly affected items in a clean checkout of the new commit. Reuse prior passing results only when the new diff leaves them valid.
+5. **On stop or broken `Validation`:**
+   - Stop and escalate to `Author` ([`Escalation`](references/protocol.md#escalation)) if `Builder` stops on an unmet `Spec` target or if a `Validation` stop rule triggers. Also escalate if the internal **7-round safety cap** expires, or if a `Validation` item has an error or cannot run.
+   - Keep `Validation` intact: do not silently weaken or rewrite `Validation` to force a pass.
+
+**Done when:** Every item in `Validation` passes on the exact final commit with `Spec` satisfied, or `Validator` sent an `Escalation` to `Author`.
+
+## Phase 4: Local record, report, and resume (`Validator` to `Author` to User)
+
+1. Inspect repository hygiene on the final commit: no unintended files, no exposed secrets, and Git ignores `.svb/`.
+2. Update `.svb/deferred-risks.md` ([`protocol.md`](references/protocol.md#local-records)) ONLY when concrete `Deferred Risks` (from `Validation`) or real `Discovered Gaps` (found during build or validation) exist. Skip `Non-goals` and keep every entry concise.
+3. `Validator` sends the [`Final Report`](references/protocol.md#final-report) back to `Author`.
+4. `Author` presents the outcome concisely to the user:
+   - **On pass:** branch and commit SHA, validation summary (with key measurements and executed setup), and any `Deferred Risks` or `Discovered Gaps`.
+   - **On escalation:** raw evidence, root-cause diagnosis (or broken `Validation` detail), and options for the user to decide.
+5. **Resume after escalation:** When the user updates `Validation` or `Spec`, `Author` sends [`Resume`](references/protocol.md#resume) to the **same persistent `Validator` session** with the exact updated text. Express any direction change meant for `Builder` as an update to `Spec`. Resuming resets the 7-round safety cap. If `Spec` changed, `Validator` forwards ONLY the updated `Spec` to the **same persistent `Builder` session** (keeping `Validation` hidden) and continues Phase 3 cleanly.
+
+**Done when:** `Author` presented the validated result (or the user chose to stop after escalation) and any real gaps exist concisely in `.svb/deferred-risks.md`.

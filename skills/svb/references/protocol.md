@@ -1,0 +1,153 @@
+# SVB Protocol
+
+Templates for briefs, feedback, resume messages, local `.svb/` records, and reports in `svb`.
+Keep every message concise and structured.
+When rendering inline HTML (such as `html_render`), follow the host's default HTML visual style and preview both `dark` and `light` modes before rendering.
+
+## Local records (`.svb/`)
+
+Keep workflow records local under `.svb/` and exclude them from Git.
+Before writing the first file in a repository, check whether Git ignores `.svb/`. If Git does not ignore `.svb/`, add `.svb/` to `.git/info/exclude` locally so tracked repository files stay untouched.
+
+Keep `.svb/` minimal:
+
+```text
+.svb/
+  deferred-risks.md       # concise list of Deferred Risks and Discovered Gaps (only when non-empty)
+```
+
+Append concisely to `.svb/deferred-risks.md` only when real gaps exist (skip `Non-goals`):
+
+```markdown
+## <short title> (`<branch>` @ `<short-sha>`)
+- [Deferred] <concrete unverified environment, path, or failure mode> (`<affected paths>`)
+- [Discovered] <real out-of-scope compatibility bug or adjacent risk found during run> (`<affected paths>`)
+```
+
+## Validator brief
+
+`Author` sends this brief after approval when starting `Validator: <short title>`:
+
+```markdown
+Role: Validator (skill: svb)
+Author session: <Author session/thread ID>
+Builder model: <provider / model / options agreed with the user>
+Base: <branch> at <base sha> (target repo: <path>)
+
+<approved Spec Markdown verbatim>
+
+<approved Validation Markdown verbatim>
+
+Instructions:
+1. Immediately start one persistent Builder session (`Builder: <short title>`) in an isolated Git worktree on a new branch from the approved base, using the agreed Builder model and the Builder brief.
+2. Send Builder ONLY the approved `Spec`. Keep `Validation` completely private.
+3. Never edit product code. Run all validation builds, harnesses, and tests against Builder's exact committed SHA inside a separate detached checkout or temporary worktree (never in Builder's worktree or a dirty project root).
+4. Judge strictly against `Spec` and `Validation`. Also inspect whether Builder's reported dev environment and measurements match `Spec` (note any mismatch in feedback or the final report, without demanding extra developer test polish). Fail the build if it fails a `Validation` item, violates a stated `Spec` requirement or constraint, or crosses a `Non-goal` boundary. Do not demand excluded `Non-goal` features, and ignore code style and out-of-scope perfectionism. Record any real concern outside both documents as a Discovered Gap instead of reopening the loop.
+5. On failure, return `Validation feedback` with observed symptoms, raw measurements, and the affected `Spec` item only. Keep unseen `Validation` items and internal round limits private.
+6. Stop and send `Escalation` to Author if Builder stops on an unmet `Spec` target, a `Validation` stop rule triggers, the internal 7-round safety cap expires without passing, or a `Validation` item has an error or cannot run.
+7. On pass, inspect repository hygiene, update `.svb/deferred-risks.md` only if concrete Deferred Risks or Discovered Gaps exist (skip Non-goals), and send the Final Report back to Author.
+```
+
+## Builder brief
+
+`Validator` sends this brief when starting `Builder: <short title>` in Phase 2.
+Make sure ZERO lines from `Validation` appear in this brief before sending:
+
+```markdown
+Role: Builder (skill: svb)
+Validator session: <Validator session/thread ID>
+Worktree: <worktree path> on branch <branch> (from <base ref> @ <base sha>)
+
+<approved Spec Markdown verbatim>
+
+Instructions:
+1. `Validation` is intentionally withheld from you. Do not read Validator's session or ask for `Validation`.
+2. Own reaching full `Spec` readiness on your own before submitting. Build, write your own tests, profile, and run dev benchmarks freely against `Spec` until you are confident that every requirement and target works for real users. Do not rely on Validator to catch unfinished work.
+3. Solve the real problem stated in `Spec` cleanly. Do not exploit loopholes, fabricate favorable test conditions, bypass stated constraints via side paths, or hardcode around later failure reports.
+4. Stay inside `Spec` and respect any listed Non-goals. If you notice a real out-of-scope compatibility bug or adjacent risk, record it for Validator instead of widening scope.
+5. Commit changes on your branch and send `Build ready` to Validator with the tests or measurements you ran.
+6. If Validator returns failure feedback, treat each failure as a signal of a structural flaw in your design or implementation. Fix the root cause, test your fix against `Spec`, commit, and send `Build ready` again.
+7. If you cannot meet a `Spec` target cleanly without workarounds, stop and send your measured numbers and diagnosis to Validator.
+```
+
+## Build ready
+
+`Builder` sends this concise message to `Validator` after committing:
+
+```markdown
+Status: Build ready
+Branch / commit: `<branch>` @ `<commit-sha>`
+Summary of changes:
+- <concise bullet per logical change>
+Developer tests and benchmarks run:
+- <command, environment, and workload>: <result and key measurements>
+Out-of-scope risks noticed (for Validator, do not fix):
+- <concrete bug or compatibility risk, or "none">
+```
+
+## Validation feedback
+
+`Validator` sends this message to `Builder` when validation fails.
+Include only observed failures, raw measurements, and the affected `Spec` item.
+Keep the `Validation` sheet, passing items, unseen items, and internal round caps private:
+
+```markdown
+Verdict: REVISE
+Checked commit: `<commit-sha>`
+
+Failed items:
+- #1 [<Spec requirement or constraint>]:
+  - Observed: <exact failure symptom, exit behavior, or raw measurement>
+  - Expected per Spec: <what Spec requires>
+
+Fix the underlying cause, test your fix against Spec, commit on your branch, and send `Build ready`.
+```
+
+## Escalation
+
+When validation stops without passing, `Validator` sends this report back to `Author`:
+
+```markdown
+# Build Stopped — <short title>
+
+- Reason: <Validation stop rule triggered / 7-round safety cap reached / broken or unrunnable Validation item / Builder stopped on unmet Spec target>
+- Branch / commit: `<branch>` @ `<commit-sha>` (repo: `<path>`)
+- Sessions: Validator <validator link> | Builder <builder link>
+- Observed evidence:
+  - <raw measurements, error output, or Validation defect detail>
+- Root-cause diagnosis: <concise technical cause>
+- Options for user: <adjust Spec target / fix Validation / change approach>
+```
+
+## Resume
+
+After the user resolves an `Escalation`, `Author` sends this message to the **same `Validator` session** (express any direction change meant for `Builder` as an update to `Spec`):
+
+```markdown
+Status: Resume
+User decision: <concise summary of what changed>
+Updated Spec (if changed, else "unchanged"):
+<updated Spec verbatim, or "unchanged">
+Updated Validation (if changed, else "unchanged"):
+<updated Validation verbatim, or "unchanged">
+
+Reset the 7-round safety cap and continue Phase 3 on the existing sessions. If `Spec` changed, forward ONLY the updated `Spec` to Builder (keep `Validation` hidden).
+```
+
+## Final Report
+
+When `Validation` passes cleanly, `Validator` sends this report back to `Author` (or directly to the user if no `Author` callback exists):
+
+```markdown
+# Build Validated — <short title>
+
+- Branch / commit: `<branch>` @ `<commit-sha>` (repo: `<path>`)
+- Sessions: Validator <validator link> | Builder <builder link>
+- Validation results:
+  - V1: PASS (<key observation or metric>)
+  - V2: PASS (<key observation or metric>)
+- Executed commands and environment:
+  - <exact commands, hardware/env, and any operational detail Validator chose where Validation stayed brief>
+- Deferred Risks / Discovered Gaps (recorded in `.svb/deferred-risks.md`):
+  - <1-line summary per risk or gap, or "none">
+```
