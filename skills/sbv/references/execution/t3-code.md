@@ -21,8 +21,23 @@ Each thread keeps its own provider, model, and workspace setup.
      ```
 
    - Use `startFromOrigin: true` with `origin/<default>` for independent work on a remote default branch. Use `startFromOrigin: false` with the local base when you build on local commits.
-4. Put the `Author` (or `Validator`) `threadId`, role, and brief in `message`.
+4. Put the `Author` (or `Validator`) `threadId`, role, and brief in `message`. When launching `Validator` and `t3_thread_group` is available, also include the T3 thread group (`id` and `name`) from [Thread groups](#thread-groups) so `Validator` can add `Builder` to the same group.
 5. Keep the returned `threadId` and `link`. Refer to threads in user replies with their exact `link`.
+6. Put `Author` and every spawned session for the run into one T3 thread group per [Thread groups](#thread-groups).
+
+## Thread groups
+
+Keep `Author`, `Validator`, and `Builder` in one T3 thread group using `t3_thread_group` (look it up with `tool_search` and call it via `tool_call`).
+If `t3_thread_group` is unavailable in the host T3 Code build, skip grouping without blocking the run.
+
+1. Resolve the group when the first spawned session (`Validator`, `Builder`, or both together) is created:
+   - Check whether `Author` already belongs to a group (`t3_thread_list`). If `Author` already has a group, reuse its `{ id, name }`.
+   - Otherwise, generate a new UUID for `id` and choose a concise `name` that fits the `sbv` task (for example, the task's `<short title>`).
+2. Right after `t3_thread_launch` returns, call `t3_thread_group` with `action: "group"` and `group: { "id": "<uuid>", "name": "<name>" }`:
+   - Add `Author` (omit `threadId` when calling from `Author`, unless `Author` is already in that group).
+   - Add each newly spawned thread (`threadId: "<spawned threadId>"`).
+3. When a subsequent session (`Builder`, or a replacement session) is launched later in the same run, add its `threadId` to that exact `{ id, name }` with `t3_thread_group` (`action: "group"`):
+   - `Validator` reads `{ id, name }` from the launch message (or from its own entry in `t3_thread_list` if omitted) and calls `t3_thread_group` for `Builder` right after launching `Builder`. Keep `Builder`'s brief `Spec`-only.
 
 ## Exchange messages
 
