@@ -1,11 +1,11 @@
 # Model routing
 
-`svb` uses two background model slots: `Validator` and `Builder`.
+`sbv` uses two background model slots: `Validator` and `Builder`.
 Ask only for unspecified slots.
 
 | Role | Default effort | Responsibility |
 |---|---|---|
-| **`Validator`** | `xhigh` | Start and track `Builder`, execute `Validation`, inspect commit and telemetry, update `.svb/deferred-risks.md`, report back to `Author` |
+| **`Validator`** | `xhigh` | Start and track `Builder`, execute `Validation`, inspect commit and telemetry, update `.sbv/deferred-risks.md`, report back to `Author` |
 | **`Builder`** | `high` or `medium` | Implement `Spec` in an isolated worktree without seeing `Validation`, run developer tests, fix validation failures |
 
 Different model families in the two slots give cross-model independence for validation.

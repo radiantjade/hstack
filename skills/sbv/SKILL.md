@@ -1,33 +1,33 @@
 ---
-name: svb
+name: sbv
 description: >-
   Refine a Spec and Validation sheet with the user, build the change from Spec
-  alone, and validate the result independently. Use when the user invokes /svb
-  or $svb, or when a session starts with a Validator or Builder brief.
+  alone, and validate the result independently. Use when the user invokes /sbv
+  or $sbv, or when a session starts with a Validator or Builder brief.
   Discussion or edits of this skill do not start the workflow.
 ---
 
-# SVB (Spec - Validate - Build)
+# SBV (Spec - Build - Validate)
 
 Build software from two clear, user-approved documents: **`Spec`** (what to build) and **`Validation`** (how to validate that it works in real use).
 Give **`Builder`** only `Spec`, keeping `Validation` hidden from implementation.
 Give **`Validator`** both documents with zero build history, so validation tests a build `Builder` already trusts without implementer bias or endless perfectionism.
 
 Read [`references/authoring-guide.md`](references/authoring-guide.md) before you start Phase 1.
-Read [`references/protocol.md`](references/protocol.md) for briefs, feedback, resume messages, local `.svb/` records, and reports.
+Read [`references/protocol.md`](references/protocol.md) for briefs, feedback, resume messages, local `.sbv/` records, and reports.
 Read [`references/model-routing.md`](references/model-routing.md) before you start a background session.
 
 ## Roles
 
 - **`Author` (active user session):** Continue in the user's current conversation with full prior history. Read the codebase first, then refine `Spec` and `Validation` with the user like a researcher editing a technical paper with an advisor. Agree on models, start one persistent **`Validator`** session (`Validator: <short title>`), and share its link. When `Validator` reports back, present the outcome to the user and send any resume decision back to `Validator`.
-- **`Validator` (`xhigh`, read-only product code):** Start one persistent **`Builder`** session (`Builder: <short title>`) in an isolated Git worktree from the approved base, sending `Spec` only. Run `Validation` against `Builder`'s exact committed SHA inside a separate detached checkout, manage the fix loop, update local `.svb/deferred-risks.md` when gaps exist, and report back to `Author`.
+- **`Validator` (`xhigh`, read-only product code):** Start one persistent **`Builder`** session (`Builder: <short title>`) in an isolated Git worktree from the approved base, sending `Spec` only. Run `Validation` against `Builder`'s exact committed SHA inside a separate detached checkout, manage the fix loop, update local `.sbv/deferred-risks.md` when gaps exist, and report back to `Author`.
 - **`Builder` (`high` or `medium`, isolated worktree):** Own reaching full `Spec` readiness without seeing `Validation`. Build, test, and benchmark freely against `Spec` until confident that every requirement and target works for real users. Do not read `Validator`'s thread or ask for `Validation`. Treat `Validator` as an independent judge that tests your finished work, and treat each failure report as a signal of a structural flaw. Report only to `Validator`.
 
 ## Phase 1: Author `Spec`, then `Validation` (`Author` and User)
 
 Read the relevant codebase before you propose or ask.
 Inspect touched paths, adjacent callers, existing behavior, and relevant prior design documents.
-Carry forward every decision already made before `/svb` started.
+Carry forward every decision already made before `/sbv` started.
 
 Work like an advisor and researcher refining a technical document together:
 
@@ -63,7 +63,7 @@ Completed `Validation` defines the user's trust boundary. Once `Validator` passe
 6. Record **`Deferred Risks`** only for real compatibility, operational, or environment risks that the user explicitly chose to defer during the discussion. Keep `Non-goals` out of `Deferred Risks`.
 7. Draft the readable **`Validation` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)).
 8. Agree on the `Validator` and `Builder` models per [`model-routing.md`](references/model-routing.md#select-at-start). Ask only for unspecified slots.
-9. Make sure Git ignores `.svb/`. If Git does not ignore `.svb/`, add `.svb/` to `.git/info/exclude` locally so tracked repository files stay untouched.
+9. Make sure Git ignores `.sbv/`. If Git does not ignore `.sbv/`, add `.sbv/` to `.git/info/exclude` locally so tracked repository files stay untouched.
 10. After the user approves, start one persistent `Validator` session (`Validator: <short title>`) with the [`Validator brief`](references/protocol.md#validator-brief). Share its session link with the user.
 
 **Done when:** The user approved `Spec`, `Validation`, and models, `Validator` received the `Validator brief`, and the user received the `Validator` session link.
@@ -99,12 +99,12 @@ Completed `Validation` defines the user's trust boundary. Once `Validator` passe
 
 ## Phase 4: Local record, report, and resume (`Validator` to `Author` to User)
 
-1. Inspect repository hygiene on the final commit: no unintended files, no exposed secrets, and Git ignores `.svb/`.
-2. Update `.svb/deferred-risks.md` ([`protocol.md`](references/protocol.md#local-records)) ONLY when concrete `Deferred Risks` (from `Validation`) or real `Discovered Gaps` (found during build or validation) exist. Skip `Non-goals` and keep every entry concise.
+1. Inspect repository hygiene on the final commit: no unintended files, no exposed secrets, and Git ignores `.sbv/`.
+2. Update `.sbv/deferred-risks.md` ([`protocol.md`](references/protocol.md#local-records)) ONLY when concrete `Deferred Risks` (from `Validation`) or real `Discovered Gaps` (found during build or validation) exist. Skip `Non-goals` and keep every entry concise.
 3. `Validator` sends the [`Final Report`](references/protocol.md#final-report) back to `Author`.
 4. `Author` presents the outcome concisely to the user:
    - **On pass:** branch and commit SHA, validation summary (with key measurements and executed setup), and any `Deferred Risks` or `Discovered Gaps`.
    - **On escalation:** raw evidence, root-cause diagnosis (or broken `Validation` detail), and options for the user to decide.
 5. **Resume after escalation:** When the user updates `Validation` or `Spec`, `Author` sends [`Resume`](references/protocol.md#resume) to the **same persistent `Validator` session** with the exact updated text. Express any direction change meant for `Builder` as an update to `Spec`. Resuming resets the 7-round safety cap. If `Spec` changed, `Validator` forwards ONLY the updated `Spec` to the **same persistent `Builder` session** (keeping `Validation` hidden) and continues Phase 3 cleanly.
 
-**Done when:** `Author` presented the validated result (or the user chose to stop after escalation) and any real gaps exist concisely in `.svb/deferred-risks.md`.
+**Done when:** `Author` presented the validated result (or the user chose to stop after escalation) and any real gaps exist concisely in `.sbv/deferred-risks.md`.

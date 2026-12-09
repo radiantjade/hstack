@@ -8,11 +8,11 @@ Three skills cover spec-driven builds, release clearance, and live status:
 
 | Skill | Cadence | Sessions | Summary |
 |---|---|---|---|
-| `svb` | Per change (parallel) | `Author` (active session), `Validator`, `Builder` | Refine `Spec` and `Validation` with the user, build from `Spec` alone (keeping `Validation` hidden from `Builder`), validate independently, and record concrete gaps locally in `.svb/deferred-risks.md` |
+| `sbv` | Per change (parallel) | `Author` (active session), `Validator`, `Builder` | Refine `Spec` and `Validation` with the user, build from `Spec` alone (keeping `Validation` hidden from `Builder`), validate independently, and record concrete gaps locally in `.sbv/deferred-risks.md` |
 | `ship` | Per **Exposure** level (`staging`, `beta`, `release`, or `prod`) | `Ship`, `Fix` (on failure) | Read open Issues and commits since the previous `ship`, close `Obsolete` and `Covered` items, run required checks, start `Fix` sessions on failure, and record a clean checkpoint |
 | `session-status` | On demand | Active session | Read live thread, Git, and cloud ledger data in parallel, render one inline HTML status sheet, and list verbatim thread links below it |
 
-`svb` stores concise local gaps in gitignored `.svb/deferred-risks.md`.
+`sbv` stores concise local gaps in gitignored `.sbv/deferred-risks.md`.
 All workflows confirm model choices interactively at the start of each run.
 
 ## Layout
@@ -30,7 +30,7 @@ Edit shared files under `shared/workflow/`, then run `tools/sync-shared.sh`.
 Link each skill folder (not `SKILL.md`) into your agent skills directory:
 
 ```bash
-for s in svb ship session-status; do
+for s in sbv ship session-status; do
   ln -s "$PWD/skills/$s" ~/.claude/skills/$s          # Claude Code
   ln -s "$PWD/skills/$s" ~/.codex/skills/$s           # Codex
   ln -s "$PWD/skills/$s" ~/.gemini/config/skills/$s   # Antigravity

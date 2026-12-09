@@ -9,7 +9,7 @@ Each thread keeps its own provider, model, and workspace setup.
 1. Call `orchestrator_capabilities` once if needed to list available providers, models, and option keys (`reasoningEffort`, `serviceTier`).
 2. For Codex models, pass `serviceTier: "priority"` (`fast`) unless the user explicitly requests another tier.
 3. Call `t3_thread_launch` to create a top-level thread with the role prefix in `title` (`Validator: <short title>`, `Builder: <short title>`):
-   - For a `Validator` session, start it from the repository root (`workspaceStrategy: { "type": "root" }` or omitted) to coordinate `Builder` and update `.svb/deferred-risks.md`. Execute validation builds in a separate detached checkout per `SKILL.md` Phase 3.
+   - For a `Validator` session, start it from the repository root (`workspaceStrategy: { "type": "root" }` or omitted) to coordinate `Builder` and update `.sbv/deferred-risks.md`. Execute validation builds in a separate detached checkout per `SKILL.md` Phase 3.
    - For a `Builder` session (isolated code edits), bind an isolated worktree before the agent starts:
 
      ```json

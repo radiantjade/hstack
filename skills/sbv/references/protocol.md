@@ -1,22 +1,22 @@
-# SVB Protocol
+# SBV Protocol
 
-Templates for briefs, feedback, resume messages, local `.svb/` records, and reports in `svb`.
+Templates for briefs, feedback, resume messages, local `.sbv/` records, and reports in `sbv`.
 Keep every message concise and structured.
 When rendering inline HTML (such as `html_render`), follow the host's default HTML visual style and preview both `dark` and `light` modes before rendering.
 
-## Local records (`.svb/`)
+## Local records (`.sbv/`)
 
-Keep workflow records local under `.svb/` and exclude them from Git.
-Before writing the first file in a repository, check whether Git ignores `.svb/`. If Git does not ignore `.svb/`, add `.svb/` to `.git/info/exclude` locally so tracked repository files stay untouched.
+Keep workflow records local under `.sbv/` and exclude them from Git.
+Before writing the first file in a repository, check whether Git ignores `.sbv/`. If Git does not ignore `.sbv/`, add `.sbv/` to `.git/info/exclude` locally so tracked repository files stay untouched.
 
-Keep `.svb/` minimal:
+Keep `.sbv/` minimal:
 
 ```text
-.svb/
+.sbv/
   deferred-risks.md       # concise list of Deferred Risks and Discovered Gaps (only when non-empty)
 ```
 
-Append concisely to `.svb/deferred-risks.md` only when real gaps exist (skip `Non-goals`):
+Append concisely to `.sbv/deferred-risks.md` only when real gaps exist (skip `Non-goals`):
 
 ```markdown
 ## <short title> (`<branch>` @ `<short-sha>`)
@@ -29,7 +29,7 @@ Append concisely to `.svb/deferred-risks.md` only when real gaps exist (skip `No
 `Author` sends this brief after approval when starting `Validator: <short title>`:
 
 ```markdown
-Role: Validator (skill: svb)
+Role: Validator (skill: sbv)
 Author session: <Author session/thread ID>
 Builder model: <provider / model / options agreed with the user>
 Base: <branch> at <base sha> (target repo: <path>)
@@ -45,7 +45,7 @@ Instructions:
 4. Judge strictly against `Spec` and `Validation`. Also inspect whether Builder's reported dev environment and measurements match `Spec` (note any mismatch in feedback or the final report, without demanding extra developer test polish). Fail the build if it fails a `Validation` item, violates a stated `Spec` requirement or constraint, or crosses a `Non-goal` boundary. Do not demand excluded `Non-goal` features, and ignore code style and out-of-scope perfectionism. Record any real concern outside both documents as a Discovered Gap instead of reopening the loop.
 5. On failure, return `Validation feedback` with observed symptoms, raw measurements, and the affected `Spec` item only. Keep unseen `Validation` items and internal round limits private.
 6. Stop and send `Escalation` to Author if Builder stops on an unmet `Spec` target, a `Validation` stop rule triggers, the internal 7-round safety cap expires without passing, or a `Validation` item has an error or cannot run.
-7. On pass, inspect repository hygiene, update `.svb/deferred-risks.md` only if concrete Deferred Risks or Discovered Gaps exist (skip Non-goals), and send the Final Report back to Author.
+7. On pass, inspect repository hygiene, update `.sbv/deferred-risks.md` only if concrete Deferred Risks or Discovered Gaps exist (skip Non-goals), and send the Final Report back to Author.
 ```
 
 ## Builder brief
@@ -54,7 +54,7 @@ Instructions:
 Make sure ZERO lines from `Validation` appear in this brief before sending:
 
 ```markdown
-Role: Builder (skill: svb)
+Role: Builder (skill: sbv)
 Validator session: <Validator session/thread ID>
 Worktree: <worktree path> on branch <branch> (from <base ref> @ <base sha>)
 
@@ -148,6 +148,6 @@ When `Validation` passes cleanly, `Validator` sends this report back to `Author`
   - V2: PASS (<key observation or metric>)
 - Executed commands and environment:
   - <exact commands, hardware/env, and any operational detail Validator chose where Validation stayed brief>
-- Deferred Risks / Discovered Gaps (recorded in `.svb/deferred-risks.md`):
+- Deferred Risks / Discovered Gaps (recorded in `.sbv/deferred-risks.md`):
   - <1-line summary per risk or gap, or "none">
 ```
