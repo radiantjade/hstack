@@ -1,6 +1,0 @@
-interface:
-  display_name: "SBV"
-  short_description: "Refine Spec and Validation, build from Spec alone, and validate independently"
-  default_prompt: "Use $sbv to refine a Spec and Validation sheet, build the change from Spec alone, and validate it independently."
-policy:
-  allow_implicit_invocation: false

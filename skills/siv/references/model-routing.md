@@ -1,12 +1,12 @@
 # Model routing
 
-`sbv` uses two background model slots: `Validator` and `Builder`.
+`siv` uses two background model slots: `Validator` and `Implementer`.
 Ask only for unspecified slots.
 
 | Role | Default effort | Responsibility |
 |---|---|---|
-| **`Validator`** | `xhigh` | Start and track `Builder`, execute `Validation`, inspect commit and telemetry, update `.sbv/deferred-risks.md`, report back to `Author` |
-| **`Builder`** | `high` or `medium` | Implement `Spec` in an isolated worktree without seeing `Validation`, run developer tests, fix validation failures |
+| **`Validator`** | `xhigh` | Start and track `Implementer`, execute `Validation`, inspect commit and telemetry, update `.siv/deferred-risks.md`, report back to `Author` |
+| **`Implementer`** | `high` or `medium` | Implement `Spec` in an isolated worktree without seeing `Validation`, run developer tests, fix validation failures |
 
 Different model families in the two slots give cross-model independence for validation.
 One model family in both slots keeps execution uniform and fast.
@@ -18,7 +18,7 @@ Do **not** create, read, or save `models.md` or any model config file on disk.
 Ask cleanly on **every run** for any role that the user did not name in the prompt:
 
 1. If the user named a model and effort for a role, use that choice directly.
-2. For each unspecified role (`Validator`, `Builder`), ask once with the host question tool (such as `ask_question`). Use plain-text choices only when the host has no question dialog.
+2. For each unspecified role (`Validator`, `Implementer`), ask once with the host question tool (such as `ask_question`). Use plain-text choices only when the host has no question dialog.
 3. Ask one short question per unspecified role and put the recommended choice first:
    - In T3 Code, list the provider of the current thread first, then other available providers from `orchestrator_capabilities`.
    - In a native harness, list the recommended choice of that harness first, then other supported models or tiers.
@@ -29,7 +29,7 @@ Ask cleanly on **every run** for any role that the user did not name in the prom
 Match the host harness for the primary recommendation.
 In T3 Code, recommend the configured provider of the current thread first (T3 Code also supports cross-provider threads).
 
-| Harness | `Validator` (`xhigh`) | `Builder` (`high` or `medium`) |
+| Harness | `Validator` (`xhigh`) | `Implementer` (`high` or `medium`) |
 |---|---|---|
 | Antigravity (`agy`) | Gemini 4 Neon (`gemini-4-neon`) · `xhigh` | Gemini 4 Neon (`gemini-4-neon`) · `high` |
 | Codex | GPT-6.2 Sol (`gpt-6.2-sol`) · `xhigh` · `fast` tier | GPT-6.2 Sol (`gpt-6.2-sol`) · `high` · `fast` tier |
@@ -40,8 +40,8 @@ Use `ultrafast` only when the user explicitly requests `ultrafast`.
 
 ## Persistent sessions and continuity
 
-- Keep `Validator` and `Builder` as **two persistent interactive sessions** for the full run. Reuse both session IDs so context stays continuous across validation rounds.
-- Enforce role-prefixed titles on spawned sessions (`Validator: <short title>`, `Builder: <short title>`), and keep `Author`'s existing title unchanged.
+- Keep `Validator` and `Implementer` as **two persistent interactive sessions** for the full run. Reuse both session IDs so context stays continuous across validation rounds.
+- Enforce role-prefixed titles on all three sessions (`Author: <short title>`, `Validator: <short title>`, `Implementer: <short title>`). Rename the active `Author` session with the `Author: ` prefix as soon as `/siv` starts using the active harness or host (such as T3 Code), if supported.
 - If a selected model, effort, or isolation mode is unavailable, stop and report the error. Do not substitute another option silently.
 
 ### Resume an interrupted session

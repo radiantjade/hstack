@@ -7,8 +7,8 @@ This flag prevents local `~/.codex/config.toml` defaults from silent `ultrafast`
 
 ## CLI
 
-For a persistent interactive session, use the native thread launcher of the host with the role prefix (`Validator: <short title>`, `Builder: <short title>`).
-Start `Builder` inside its isolated worktree.
+For a persistent interactive session, use the native thread launcher of the host with the role prefix (`Validator: <short title>`, `Implementer: <short title>`).
+Start `Implementer` inside its isolated worktree.
 `Validator` executes validation builds in a separate detached checkout per `SKILL.md` Phase 3.
 
 Keep both thread IDs.

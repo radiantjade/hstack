@@ -4,14 +4,14 @@ Use the assigned model, effort, and checkout from [`model-routing.md`](../model-
 
 ## CLI
 
-Start a persistent interactive background session using the role prefix in `--name` (`Validator: <short title>`, `Builder: <short title>`):
+Start a persistent interactive background session using the role prefix in `--name` (`Validator: <short title>`, `Implementer: <short title>`):
 
 ```bash
 claude --bg --name "$name" --model "$model" --effort "$effort" \
   --permission-mode "$permission_mode" "$brief"
 ```
 
-Start `Builder` inside its isolated worktree.
+Start `Implementer` inside its isolated worktree.
 `Validator` executes validation builds in a separate detached checkout per `SKILL.md` Phase 3.
 
 Keep the returned session ID (`claude attach <id>` opens the session for the user).

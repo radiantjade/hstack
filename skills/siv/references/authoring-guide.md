@@ -4,7 +4,7 @@ Writing well does not mean writing long lists of rules.
 A bloated rule sheet pushes agents into mechanical box-checking and hides what actually matters.
 Strong technical prose is crisp, direct, and proportional to the task. A small change can be a few sharp lines. A complex system change can carry exact commands, numbers, and tradeoffs.
 
-This guide shows good and bad practice by aspect across three parts: how `Author` converses with the user, how `Author` writes `Spec` for `Builder`, and how `Author` writes `Validation` for `Validator`.
+This guide shows good and bad practice by aspect across three parts: how `Author` converses with the user, how `Author` writes `Spec` for `Implementer`, and how `Author` writes `Validation` for `Validator`.
 Two complete finished sheet pairs appear at the end.
 
 ---
@@ -31,7 +31,7 @@ Discuss one focused point at a time and orient lightly on where it sits in the w
   ```text
   Here is the full 60-line draft of `Spec` covering CLI flags, fallback,
   timeouts, logging, and 12 edge cases. Please answer all 8 open questions
-  below so we can move straight to `Validation` and start building.
+  below so we can move straight to `Validation` and start implementing.
   ```
 - **Bad (ungrounded menu of options):**
   ```text
@@ -47,7 +47,7 @@ When the user states a broad goal, ask what condition and target matter and offe
 - **Good:**
   ```text
   You mentioned `status` should feel instant even offline. Would this wording
-  capture what you want for `Builder`?
+  capture what you want for `Implementer`?
   "When the daemon cannot reach the coordinator within 500 ms, `status` prints
   cached local state with an `offline` marker instead of blocking."
   ```
@@ -61,14 +61,14 @@ When the user states a broad goal, ask what condition and target matter and offe
   caching, kernel socket buffers, clock skew, and stale read anomalies that
   could affect offline behavior.
   ```
-- **Why:** Echoing vague words pushes ambiguity down to `Builder`. Dumping unasked caveats creates noise. Proposing one crisp candidate sentence lets the user steer precision directly.
+- **Why:** Echoing vague words pushes ambiguity down to `Implementer`. Dumping unasked caveats creates noise. Proposing one crisp candidate sentence lets the user steer precision directly.
 
 ---
 
-## Part 2: Authoring `Spec` (`Builder`'s lens)
+## Part 2: Authoring `Spec` (`Implementer`'s lens)
 
-Keep **`Builder`'s character** in mind: `Builder` sees ONLY `Spec`, cannot ask the user questions, and fills every blank with its own assumptions.
-Every line in `Spec` exists to guide `Builder` toward the right design without hinting at how to game `Validation`.
+Keep **`Implementer`'s character** in mind: `Implementer` sees ONLY `Spec`, cannot ask the user questions, and fills every blank with its own assumptions.
+Every line in `Spec` exists to guide `Implementer` toward the right design without hinting at how to game `Validation`.
 
 ### Aspect 1: Insightful clarity over rule bloat
 
@@ -84,11 +84,11 @@ When an underlying principle or tradeoff settles many cases at once, express tha
   Handle webhook retries cleanly and robustly. Make sure edge cases, network
   glitches, and worker crashes are properly managed without issues.
   ```
-- **Why:** One clear invariant tells `Builder` the exact property the design must uphold. Vague quality slogans leave every failure mode open.
+- **Why:** One clear invariant tells `Implementer` the exact property the design must uphold. Vague quality slogans leave every failure mode open.
 
 ### Aspect 2: General targets and constraints (no single-benchmark anchoring)
 
-Put every real requirement, numeric target, and cost constraint that `Builder` will be graded on inside `Spec`. Phrase targets around the real general requirement rather than one narrow test command.
+Put every real requirement, numeric target, and cost constraint that `Implementer` will be graded on inside `Spec`. Phrase targets around the real general requirement rather than one narrow test command.
 
 - **Good:**
   ```text
@@ -105,11 +105,11 @@ Put every real requirement, numeric target, and cost constraint that `Builder` w
   ```text
   `uv run python -c "import torch"` must finish within 5.0 s after claim.
   ```
-- **Why:** Hiding `1.5x` or the timing span grades `Builder` on unseen rules. Anchoring `Spec` to one single command (`import torch`) invites `Builder` to optimize only for that one workload instead of solving cold reads in general.
+- **Why:** Hiding `1.5x` or the timing span grades `Implementer` on unseen rules. Anchoring `Spec` to one single command (`import torch`) invites `Implementer` to optimize only for that one workload instead of solving cold reads in general.
 
 ### Aspect 3: External behavior vs internal freedom
 
-Lock what changes user-visible behavior, CLI syntax, outputs, defaults, and error UX. Leave internal file names, structs, and helper design free for `Builder`.
+Lock what changes user-visible behavior, CLI syntax, outputs, defaults, and error UX. Leave internal file names, structs, and helper design free for `Implementer`.
 
 - **Good:**
   ```text
@@ -122,11 +122,11 @@ Lock what changes user-visible behavior, CLI syntax, outputs, defaults, and erro
   Create `src/api/idempotency.rs` with a `KeyStore` trait, an `Arc<RwLock<HashMap>>`
   cache, and a `fn check_duplicate(key: &str)` helper.
   ```
-- **Why:** External behavior defines the product contract. Internal structure choices rarely improve correctness and tie `Builder`'s hands.
+- **Why:** External behavior defines the product contract. Internal structure choices rarely improve correctness and tie `Implementer`'s hands.
 
 ### Aspect 4: `Non-goals` (confusing boundaries only)
 
-Look critically at `Builder`: where could `Builder` plausibly wonder "should I touch this too?" Fence only those real boundary traps. Skip obvious complements of the goal, and omit `Non-goals` when no real confusion exists.
+Look critically at `Implementer`: where could `Implementer` plausibly wonder "should I touch this too?" Fence only those real boundary traps. Skip obvious complements of the goal, and omit `Non-goals` when no real confusion exists.
 
 - **Good:**
   ```text
@@ -142,7 +142,7 @@ Look critically at `Builder`: where could `Builder` plausibly wonder "should I t
   - Do not add `--yaml` or `--xml` output formats (goal is adding `--json`).
   - Do not change unrelated subcommands such as `auth` or `logs`.
   ```
-- **Why:** Writing the literal complement of the goal adds filler. Useful `Non-goals` answer real borderline questions `Builder` faces in adjacent code.
+- **Why:** Writing the literal complement of the goal adds filler. Useful `Non-goals` answer real borderline questions `Implementer` faces in adjacent code.
 
 ### Aspect 5: Depth and form matched to user priorities
 
@@ -155,7 +155,7 @@ Let the user's emphasis and adjustments set depth. Give exact commands, formats,
 
 ## Part 3: Authoring `Validation` (`Validator`'s lens)
 
-Keep **`Validator`'s character** in mind: `Validator` has zero build history and must run and judge from `Spec` and `Validation` alone.
+Keep **`Validator`'s character** in mind: `Validator` has zero implementation history and must run and judge from `Spec` and `Validation` alone.
 The scope locked in `Spec` sets how far `Validation` goes. Once `Validation` passes, the user must trust that this scope and closely analogous flows work in real use.
 
 ### Aspect 1: Concrete user reality over vague phrasing
@@ -252,7 +252,7 @@ Record only real compatibility, operational, or environment risks that the user 
 
 These two complete pairs show how finished sheets look in practice.
 Structure, headings, and length adapt freely to the task. A small change stays brief and omits `Non-goals` when no boundary confusion exists. A deep system change carries exact workloads and bounds.
-Keep session metadata (`Base`, `Validator` model, `Builder` model) in the `Validator brief`, not inside `Spec` or `Validation`.
+Keep session metadata (`Base`, `Validator` model, `Implementer` model) in the `Validator brief`, not inside `Spec` or `Validation`.
 
 ### Example Pair 1: Small behavioral change (no `Non-goals` needed)
 

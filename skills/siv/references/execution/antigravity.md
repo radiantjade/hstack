@@ -29,15 +29,15 @@ Start a persistent session with `invoke_subagent`:
   }
   ```
 
-- For a `Builder` session (`Workspace: "branch"` for an isolated worktree):
+- For an `Implementer` session (`Workspace: "branch"` for an isolated worktree):
 
   ```json
   {
     "TypeName": "self",
-    "Role": "Builder: <slug>",
+    "Role": "Implementer: <slug>",
     "Workspace": "branch",
     "Model": "inherit",
-    "Prompt": "<Builder brief>"
+    "Prompt": "<Implementer brief>"
   }
   ```
 
