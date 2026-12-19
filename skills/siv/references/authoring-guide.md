@@ -107,22 +107,24 @@ Put every real requirement, numeric target, and cost constraint that `Implemente
   ```
 - **Why:** Hiding `1.5x` or the timing span grades `Implementer` on unseen rules. Anchoring `Spec` to one single command (`import torch`) invites `Implementer` to optimize only for that one workload instead of solving cold reads in general.
 
-### Aspect 3: External behavior vs internal freedom
+### Aspect 3: External behavior, structural intent, and internal freedom
 
-Lock what changes user-visible behavior, CLI syntax, outputs, defaults, and error UX. Leave internal file names, structs, and helper design free for `Implementer`.
+Lock what changes user-visible behavior, CLI syntax, outputs, defaults, and error UX. Leave internal file names, structs, helpers, and unrequested modularity or polish free for `Implementer` unless the user specifically asks for them. When the goal is to fix or replace an underlying mechanism rather than patch around it, state that structural intent directly so `Validator` can enforce it cleanly.
 
-- **Good:**
+- **Good (behavior + structural intent without micromanaging layout):**
   ```text
   When `POST /v1/jobs` receives a duplicate `Idempotency-Key` within 24 hours
   with the same payload, return `200` with the original job ID. When the same
   key arrives with a different payload, return `409 Conflict`.
+  Enforce deduplication atomically at the persistence layer rather than via an
+  in-memory wrapper that loses state across restarts or concurrent workers.
   ```
-- **Bad:**
+- **Bad (micromanaging internal layout):**
   ```text
   Create `src/api/idempotency.rs` with a `KeyStore` trait, an `Arc<RwLock<HashMap>>`
   cache, and a `fn check_duplicate(key: &str)` helper.
   ```
-- **Why:** External behavior defines the product contract. Internal structure choices rarely improve correctness and tie `Implementer`'s hands.
+- **Why:** Stating behavior and root-cause intent prevents band-aid workarounds without tying `Implementer`'s hands on code layout or forcing unrequested refactoring.
 
 ### Aspect 4: `Non-goals` (confusing boundaries only)
 
@@ -157,6 +159,7 @@ Let the user's emphasis and adjustments set depth. Give exact commands, formats,
 
 Keep **`Validator`'s character** in mind: `Validator` has zero implementation history and must run and judge from `Spec` and `Validation` alone.
 The scope locked in `Spec` sets how far `Validation` goes. Once `Validation` passes, the user must trust that this scope and closely analogous flows work in real use.
+`Validator` already inspects the committed diff for structural shortcuts (test gaming, band-aid or spaghetti patches, and fault masking) by default, so do not pad `Validation` with boilerplate items like "no hacks" or "write clean code".
 
 ### Aspect 1: Concrete user reality over vague phrasing
 

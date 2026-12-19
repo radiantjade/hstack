@@ -20,7 +20,7 @@ Read [`references/model-routing.md`](references/model-routing.md) before you sta
 ## Roles
 
 - **`Author` (active user session):** Continue in the user's current conversation with full prior history, renaming it with the `Author: ` prefix (`Author: <short title>`) as soon as `/siv` starts. Read the codebase first, then refine `Spec` and `Validation` with the user like a researcher editing a technical paper with an advisor. Agree on models, start one persistent **`Validator`** session (`Validator: <short title>`), and share its link. When `Validator` reports back, present the outcome to the user and send any resume decision back to `Validator`.
-- **`Validator` (`xhigh`, read-only product code):** Start one persistent **`Implementer`** session (`Implementer: <short title>`) in an isolated Git worktree from the approved base, sending `Spec` only. Run `Validation` against `Implementer`'s exact committed SHA inside a separate detached checkout, manage the fix loop, update local `.siv/deferred-risks.md` when gaps exist, and report back to `Author`.
+- **`Validator` (`xhigh`, read-only product code):** Start one persistent **`Implementer`** session (`Implementer: <short title>`) in an isolated Git worktree from the approved base, sending `Spec` only. Run `Validation` and inspect the committed diff for structural shortcuts against `Implementer`'s exact committed SHA inside a separate detached checkout, manage the fix loop, update local `.siv/deferred-risks.md` when gaps exist, and report back to `Author`.
 - **`Implementer` (`high` or `medium`, isolated worktree):** Own reaching full `Spec` readiness without seeing `Validation`. Implement, test, and benchmark freely against `Spec` until confident that every requirement and target works for real users. Do not read `Validator`'s thread or ask for `Validation`. Treat `Validator` as an independent judge that tests your finished work, and treat each failure report as a signal of a structural flaw. Report only to `Validator`.
 
 ## Phase 1: Author `Spec`, then `Validation` (`Author` and User)
@@ -45,7 +45,7 @@ If the user asks a validation question during Phase 1a, answer briefly and retur
 
 1. Write for **`Implementer`**: `Implementer` cannot ask the user questions and fills every blank with its own assumptions. Make goals, external behavior, numeric targets, and real constraints explicit so `Implementer` picks the right architecture from the start.
 2. Aim for clarity and insight over length. When one sharp principle or tradeoff settles many cases cleanly, prefer that sentence over a long list of rigid rules. See [`authoring-guide.md`](references/authoring-guide.md#part-2-authoring-spec-implementers-lens).
-3. Leave internal code layout free unless an internal choice changes user behavior, defaults, cost, or tradeoffs. Keep `Validation` test setups and test-passing hints out of `Spec`.
+3. Leave internal code layout (file names, helpers, and unrequested modularity or polish) free unless it changes user behavior, defaults, cost, or tradeoffs, or the user asks for it. When the change is meant to fix or replace an underlying mechanism rather than layer a patch on top, state that intent directly in `Spec`. Keep `Validation` test setups and test-passing hints out of `Spec`.
 4. Define scope clearly: what this change covers sets how far `Validation` goes. Add **`Non-goals`** only where `Implementer` could plausibly drift into an adjacent area. Skip obvious complements of the goal, and omit `Non-goals` when no real boundary confusion exists.
 5. Keep format and length flexible. A small change can be a short prose `Spec`, while a complex system change can include exact commands, outputs, and numeric bounds. Put commands, outputs, and snippets in fenced code blocks, and keep normal prose outside code blocks.
 6. Draft the readable **`Spec` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)). Use inline HTML when the host supports it, or clean Markdown otherwise. Wait for the user's approval before Phase 1b.
@@ -75,29 +75,33 @@ Completed `Validation` defines the user's trust boundary. Once `Validator` passe
 1. `Validator` immediately starts one persistent `Implementer` session (`Implementer: <short title>`) in an isolated Git worktree on a new branch from the approved base. `Validator` sends the [`Implementer brief`](references/protocol.md#implementer-brief), containing `Spec` only (zero lines from `Validation`).
 2. `Implementer` plans briefly and implements `Spec` without asking the user again.
 3. `Implementer` owns reaching full `Spec` readiness before submitting. Write and run your own tests, profiles, or dev benchmarks against `Spec` until confident that every requirement and target works for real users. Do not rely on `Validator` to catch unfinished work.
-4. Solve the real problem stated in `Spec` cleanly. Do not exploit loopholes, fabricate favorable test conditions, bypass stated constraints via side paths, or hardcode around later failure reports.
+4. Solve the real problem stated in `Spec` cleanly. Do not exploit loopholes, fabricate favorable test conditions, layer band-aid hotfixes or spaghetti patches instead of fixing the root mechanism in scope, mask faults, bypass stated constraints via side paths, or hardcode around later failure reports.
 5. Stay inside `Spec` and respect listed `Non-goals`. When `Implementer` notices a real out-of-scope bug or compatibility risk, `Implementer` records it for `Validator` instead of widening scope.
-6. `Implementer` commits on its branch and sends `Validator` the [`Implementation ready`](references/protocol.md#implementation-ready) message (including the dev tests or measurements `Implementer` ran). If `Implementer` cannot meet a `Spec` target cleanly without workarounds, stop and send raw measurements and diagnosis to `Validator`.
+6. `Implementer` commits on its branch and sends `Validator` the [`Implementation ready`](references/protocol.md#implementation-ready) message (including the dev tests or measurements `Implementer` ran). If `Implementer` cannot meet a `Spec` target cleanly without workarounds (including when a clean root-cause fix conflicts with a `Non-goal` or `Spec` scope), stop and send raw measurements and diagnosis to `Validator`.
 
 **Done when:** `Implementer` committed a solution it is confident satisfies `Spec` and sent `Implementation ready` to `Validator`.
 
 ## Phase 3: Independent validation and fix loop (`Validator` and `Implementer`)
 
-1. `Validator` reads `Implementer`'s exact committed SHA without editing product code. Run all validation builds, harnesses, and tests inside a **separate detached checkout or temporary worktree** of that exact commit. Avoid `Implementer`'s worktree (so temporary harnesses and logs stay hidden from `Implementer`) and avoid a dirty project root.
-2. `Validator` executes every item in `Validation` on the real build in the stated environment. `Validator` also inspects `Implementer`'s reported dev environment and measurements to spot mismatches against `Spec`. Note any mismatch in feedback or the final report, without demanding extra developer test polish. Record the exact commands, environment, and any operational detail `Validator` chose where `Validation` stayed brief.
-3. Judge strictly against **`Spec` and `Validation`**:
+1. `Validator` checks out `Implementer`'s exact committed SHA without editing product code. Run all validation builds, harnesses, and tests inside a **separate detached checkout or temporary worktree** of that exact commit. Avoid `Implementer`'s worktree (so temporary harnesses and logs stay hidden from `Implementer`) and avoid a dirty project root.
+2. `Validator` executes every item in `Validation` on the real build in the stated environment and **inspects the committed diff** against the base commit (including when every `Validation` item passes, and on every revision round). `Validator` also inspects `Implementer`'s reported dev environment and measurements to spot mismatches against `Spec`. Note any mismatch in feedback or the final report, without demanding extra developer test polish. Record the exact commands, environment, and any operational detail `Validator` chose where `Validation` stayed brief.
+3. Judge strictly against **`Spec`, `Validation`, and structural honesty**:
    - Fail the implementation if it fails a `Validation` item, violates a stated requirement or constraint in `Spec`, or crosses a `Non-goal` boundary.
-   - Do not demand features excluded by `Non-goals`. Ignore code style and out-of-scope perfectionism.
-   - If `Validator` spots a real concern outside both `Spec` and `Validation`, keep the loop closed and record it as a `Discovered Gap` for Phase 4 instead of adding new demands.
+   - Also fail the implementation (even when every `Validation` item passes) if the diff solves the check lazily instead of solving the `Spec` problem cleanly:
+     - **Test gaming or overfitting:** special-casing prior feedback conditions or specific inputs, hardcoding around failures, or bypassing stated `Spec` constraints via side paths.
+     - **Band-aid or hotfix layering:** piling overrides, duplicated logic, ad-hoc flags, or spaghetti patches on top instead of fixing the underlying mechanism in scope.
+     - **Fault masking:** silently swallowing errors, weakening invariants, or adding arbitrary sleeps or retries that hide failure modes so checks appear green.
+   - Keep the boundary sharp: ignore code style, naming, file layout, and unrequested modularity or readability polish unless `Spec` requires them. Do not reject an honest alternative design that solves the root problem cleanly, and do not demand features excluded by `Non-goals`.
+   - If `Validator` spots a real concern outside `Spec`, `Validation`, and the touched implementation's structural honesty (such as untouched adjacent legacy debt), keep the loop closed and record it as a `Discovered Gap` for Phase 4 instead of adding new demands.
 4. **On failure:**
-   - Send [`Validation feedback`](references/protocol.md#validation-feedback) to `Implementer` with only the observed failure symptoms, raw measurements, and the affected `Spec` item. Keep unseen `Validation` items and internal round limits private.
+   - Send [`Validation feedback`](references/protocol.md#validation-feedback) to `Implementer` with only the observed failure symptoms, raw measurements, or concrete diff shortcut patterns, paired with the affected `Spec` item or intent. When rejecting a structural shortcut, cite the problematic code path and explain why it avoids the root cause without dictating internal file or helper layout. Keep unseen `Validation` items and internal round limits private.
    - `Implementer` treats each failure as evidence of a structural flaw in its design or code. `Implementer` fixes the root cause, tests its fix against `Spec`, commits on its branch, and sends `Implementation ready` again.
-   - On re-validation, `Validator` tests the fix and directly affected items in a clean checkout of the new commit. Reuse prior passing results only when the new diff leaves them valid.
-5. **On stop or broken `Validation`:**
-   - Stop and escalate to `Author` ([`Escalation`](references/protocol.md#escalation)) if `Implementer` stops on an unmet `Spec` target or if a `Validation` stop rule triggers. Also escalate if the internal **7-round safety cap** expires, or if a `Validation` item has an error or cannot run.
+   - On re-validation, `Validator` inspects the new diff and tests the fix and directly affected items in a clean checkout of the new commit. Reuse prior passing results only when the new diff leaves them valid.
+5. **On stop, scope conflict, or broken `Validation`:**
+   - Stop and escalate to `Author` ([`Escalation`](references/protocol.md#escalation)) if `Implementer` stops on an unmet `Spec` target, if a clean structural fix conflicts with a `Non-goal` or requires work outside `Spec` scope, or if a `Validation` stop rule triggers. Also escalate if the internal **7-round safety cap** expires, or if a `Validation` item has an error or cannot run.
    - Keep `Validation` intact: do not silently weaken or rewrite `Validation` to force a pass.
 
-**Done when:** Every item in `Validation` passes on the exact final commit with `Spec` satisfied, or `Validator` sent an `Escalation` to `Author`.
+**Done when:** Every item in `Validation` passes on the exact final commit with `Spec` satisfied and no structural shortcuts in the diff, or `Validator` sent an `Escalation` to `Author`.
 
 ## Phase 4: Local record, report, and resume (`Validator` to `Author` to User)
 
