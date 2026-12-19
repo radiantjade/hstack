@@ -1,8 +1,8 @@
 # SIV Protocol
 
 Templates for briefs, feedback, resume messages, local `.siv/` records, and reports in `siv`.
-Keep every message concise and structured.
-When rendering inline HTML (such as `html_render`), follow the host's default HTML visual style and preview both `dark` and `light` modes before rendering.
+Keep operational messages (briefs, feedback, escalations, resume, reports) concise and structured.
+Complete Markdown is the canonical form of `Spec` and `Validation`. When rendering `Spec` or `Validation` inline as HTML (such as via `html_render`), render the full Markdown verbatim without summarizing, trimming contracts, or collapsing validation cases into dense summary cells to fit a viewport or height limit. Follow the host's default HTML visual style and preview both `dark` and `light` modes before rendering.
 
 ## Local records (`.siv/`)
 
@@ -90,7 +90,7 @@ Out-of-scope risks noticed (for Validator, do not fix):
 `Validator` sends this message to `Implementer` when validation fails or the committed diff contains a structural shortcut.
 Include behavioral/metric failures, structural shortcut rejections, or both as applicable, paired with the affected `Spec` item or intent.
 Do not dictate internal file or helper layout.
-Keep the `Validation` sheet, passing items, unseen items, and internal round caps private:
+Keep the `Validation` document, passing items, unseen items, and internal round caps private:
 
 ```markdown
 Verdict: REVISE

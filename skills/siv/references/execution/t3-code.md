@@ -47,4 +47,7 @@ If `t3_thread_group` is unavailable in the host T3 Code build, skip grouping wit
 - When `Validator` completes Phase 4 (or escalates), send the report back to `Author`'s `threadId` with `t3_thread_send` (`mode: "queue"`).
 - Call `t3_thread_read` only to inspect delivery or examine an interrupted run. Do not poll in a loop.
 - Answer any T3 authorization prompt in the thread that raises it.
-- In Phase 1, preview the approved `Spec` HTML sheet and `Validation` HTML sheet with `html_preview` (`dark` and `light`) and show each inline with `html_render` before asking for approval.
+- In Phase 1, keep complete Markdown as the canonical `Spec` and `Validation` documents. Preview each full document as HTML with `html_preview` (`dark` and `light`) and show it inline with `html_render` before asking for approval:
+  - Never summarize, trim contracts, or collapse validation cases into cramped summary tables to fit under `html_render`'s `height` parameter (`2000` px).
+  - Pass `height: min(contentHeight, 2000)` to `html_render` (the frame fits taller documents up to `20000` px and scrolls cleanly).
+  - For long multi-section documents, also save the canonical Markdown locally (such as in the session scratch directory or another untracked path) and share its clickable path alongside the inline HTML so the user can inspect the full Markdown directly.

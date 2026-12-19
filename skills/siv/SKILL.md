@@ -1,7 +1,7 @@
 ---
 name: siv
 description: >-
-  Refine a Spec and Validation sheet with the user, implement the change from
+  Refine Spec and Validation documents with the user, implement the change from
   Spec alone, and validate the result independently. Use when the user invokes
   /siv or $siv, or when a session starts with a Validator or Implementer brief.
   Discussion or edits of this skill do not start the workflow.
@@ -33,7 +33,7 @@ Carry forward every decision already made before `/siv` started.
 
 Work like an advisor and researcher refining a technical document together:
 
-- **Respect human reading bandwidth:** Discuss one focused piece at a time when the topic has several parts. Briefly note where the current piece sits in the whole flow, then wait for the user's cue to move on or draft the final sheet.
+- **Respect human reading bandwidth:** Discuss one focused piece at a time when the topic has several parts. Briefly note where the current piece sits in the whole flow, then wait for the user's cue to move on or draft the final document.
 - **Propose depth and let the user steer:** Propose sensible depth, structure, and candidate wording from codebase facts, and let the user's adjustments set what matters. Ask about the work's target maturity only when it is unclear from the conversation and changes how deep `Validation` needs to go.
 - **Offer concrete phrasing to edit:** When an idea is broad (such as "it must be fast"), ask which condition and target matter. Offer a concrete sentence so the user can tighten the text directly.
 - **Stay grounded:** Raise only concrete ambiguities or contradictions that change how `Implementer` designs or how `Validator` tests. Skip open-ended lists of theoretical caveats.
@@ -44,26 +44,26 @@ Finish `Spec` before `Validation`, so `Spec` states what to implement rather tha
 If the user asks a validation question during Phase 1a, answer briefly and return to finishing `Spec`.
 
 1. Write for **`Implementer`**: `Implementer` cannot ask the user questions and fills every blank with its own assumptions. Make goals, external behavior, numeric targets, and real constraints explicit so `Implementer` picks the right architecture from the start.
-2. Aim for clarity and insight over length. When one sharp principle or tradeoff settles many cases cleanly, prefer that sentence over a long list of rigid rules. See [`authoring-guide.md`](references/authoring-guide.md#part-2-authoring-spec-implementers-lens).
+2. Match depth to the change's size, delta, and structural risk (**proportional depth**). Prefer one sharp principle over a long list of rigid rules, and keep small or local changes brief without inventing extra sections or edge cases. Conversely, for a large, new, or architectural-replacement change, never compress away contracts that `Implementer` would otherwise guess wrong (protocol phases, state transitions, concurrency or fencing rules, idempotency, crash/partial-failure behavior, and numeric bounds). See [`authoring-guide.md`](references/authoring-guide.md#part-2-authoring-spec-implementers-lens).
 3. Leave internal code layout (file names, helpers, and unrequested modularity or polish) free unless it changes user behavior, defaults, cost, or tradeoffs, or the user asks for it. When the change is meant to fix or replace an underlying mechanism rather than layer a patch on top, state that intent directly in `Spec`. Keep `Validation` test setups and test-passing hints out of `Spec`.
 4. Define scope clearly: what this change covers sets how far `Validation` goes. Add **`Non-goals`** only where `Implementer` could plausibly drift into an adjacent area. Skip obvious complements of the goal, and omit `Non-goals` when no real boundary confusion exists.
-5. Keep format and length flexible. A small change can be a short prose `Spec`, while a complex system change can include exact commands, outputs, and numeric bounds. Put commands, outputs, and snippets in fenced code blocks, and keep normal prose outside code blocks.
-6. Draft the readable **`Spec` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)). Use inline HTML when the host supports it, or clean Markdown otherwise. Wait for the user's approval before Phase 1b.
+5. Keep format and length proportional to the task: a small flag change stays a short prose `Spec`, while a multi-component overhaul can span multiple structured sections with exact protocols, invariants, commands, outputs, and numeric bounds. Put commands, outputs, and snippets in fenced code blocks, and keep normal prose outside code blocks.
+6. Draft the complete **`Spec`** document when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-examples)). Complete Markdown is the canonical form; when presenting inline HTML on hosts that support it, render the full document verbatim without summarizing or trimming content to fit one screen or an HTML height limit. Wait for the user's approval before Phase 1b.
 
 ### 1b. Author `Validation` (`Validator`'s lens) and start
 
 Enter Phase 1b after the user approves `Spec`.
 Completed `Validation` defines the user's trust boundary. Once `Validator` passes it, the user must trust that the validated scope and closely analogous flows work in real use. The user must also see clearly what stays unverified.
 
-1. Follow the same one-piece-at-a-time rhythm as Phase 1a, and wait for the user's cue before moving on or drafting the final sheet.
+1. Follow the same one-piece-at-a-time rhythm as Phase 1a, and wait for the user's cue before moving on or drafting the final document.
 2. Write for **`Validator`**: `Validator` has zero implementation context and runs and judges from `Spec` and `Validation` alone. Keep every requirement or numeric constraint tested in `Validation` consistent with `Spec` so `Implementer` is not graded on hidden goals.
-3. Make coverage gaps visible. If any `Spec` requirement has no `Validation` item, point it out so the user adds an item or records a `Deferred Risk`.
+3. Design `Validation` by **risk axes, not 1:1 `Spec` mirroring**. Make coverage gaps visible (point out any `Spec` requirement with no `Validation` coverage so the user adds coverage or records a `Deferred Risk`), but do not collapse a multi-part or high-risk mechanism into one happy-path summary row per `Spec` bullet. Match depth to risk: a small change needs only 2-4 focused checks; a high-risk or architectural-replacement change should split each critical subsystem across the risk axes that genuinely apply (realistic user workloads, multi-step state transitions and boundary conditions, concurrency/races, crash or partial-failure recovery, resource bounds or churn endurance, and isolated performance benchmarks).
 4. Cover the validation kinds that fit this change ([`authoring-guide.md`](references/authoring-guide.md#part-3-authoring-validation-validators-lens)):
    - **Pass/Fail items:** behavior, integrity, error recovery, or invariants where pass and fail are clear.
-   - **Metric targets:** continuous numbers (latency, throughput, memory, or resource overhead) with a concrete environment and baseline. Add a task-specific **stop rule** defining what counts as a plateau or physical wall when optimization applies.
-5. Keep qualitative and quantitative form free: a `Validation` sheet can be purely qualitative, purely quantitative, or a mix, matching what the user wants validated.
+   - **Metric targets:** continuous numbers (latency, throughput, memory, or resource overhead) with a concrete environment, isolation protocol, and baseline. Add a task-specific **stop rule** defining what counts as a plateau or physical wall when optimization applies.
+5. Keep qualitative and quantitative form free: a `Validation` document can be purely qualitative, purely quantitative, or a mix, matching what the user wants validated.
 6. Record **`Deferred Risks`** only for real compatibility, operational, or environment risks that the user explicitly chose to defer during the discussion. Keep `Non-goals` out of `Deferred Risks`.
-7. Draft the readable **`Validation` sheet** when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-sheet-examples)).
+7. Draft the complete **`Validation`** document when the user cues it ([`authoring-guide.md`](references/authoring-guide.md#complete-examples)). Complete Markdown is the canonical form; when presenting inline HTML, render the full document verbatim without compressing suites into dense summary cells to fit a viewport or height limit.
 8. Agree on the `Validator` and `Implementer` models per [`model-routing.md`](references/model-routing.md#select-at-start). Ask only for unspecified slots.
 9. Make sure Git ignores `.siv/`. If Git does not ignore `.siv/`, add `.siv/` to `.git/info/exclude` locally so tracked repository files stay untouched.
 10. After the user approves, start one persistent `Validator` session (`Validator: <short title>`) with the [`Validator brief`](references/protocol.md#validator-brief). Share its session link with the user.

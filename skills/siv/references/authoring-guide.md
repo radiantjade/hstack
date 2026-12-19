@@ -1,11 +1,12 @@
 # Authoring Guide (`Author`, `Spec`, and `Validation`)
 
-Writing well does not mean writing long lists of rules.
-A bloated rule sheet pushes agents into mechanical box-checking and hides what actually matters.
-Strong technical prose is crisp, direct, and proportional to the task. A small change can be a few sharp lines. A complex system change can carry exact commands, numbers, and tradeoffs.
+Writing well means matching depth to the change's size, delta, and structural risk—neither bloating a small change nor compressing a large architectural overhaul into a thin summary.
+A bloated rule list on a small change hides what matters and pushes agents into mechanical box-checking.
+A compressed one-page summary on a major subsystem replacement leaves critical state transitions, concurrency rules, and failure contracts unspecified so `Implementer` guesses wrong and `Validation` misses real production failures.
+Strong technical prose is crisp, direct, and proportional to the task.
 
 This guide shows good and bad practice by aspect across three parts: how `Author` converses with the user, how `Author` writes `Spec` for `Implementer`, and how `Author` writes `Validation` for `Validator`.
-Two complete finished sheet pairs appear at the end.
+Finished examples spanning small, focused-system, and large architectural changes appear at the end.
 
 ---
 
@@ -17,7 +18,7 @@ Bring up work maturity only when it is unclear from the conversation and changes
 
 ### Aspect 1: Pacing with grounded proposals
 
-Discuss one focused point at a time and orient lightly on where it sits in the whole flow. Share one grounded recommendation from the codebase and ask what the user thinks. Wait for the user's cue before moving on or drafting the final sheet.
+Discuss one focused point at a time and orient lightly on where it sits in the whole flow. Share one grounded recommendation from the codebase and ask what the user thinks. Wait for the user's cue before moving on or drafting the final document.
 
 - **Good:**
   ```text
@@ -146,12 +147,20 @@ Look critically at `Implementer`: where could `Implementer` plausibly wonder "sh
   ```
 - **Why:** Writing the literal complement of the goal adds filler. Useful `Non-goals` answer real borderline questions `Implementer` faces in adjacent code.
 
-### Aspect 5: Depth and form matched to user priorities
+### Aspect 5: Proportional depth (never bloat small changes, never compress large overhauls)
 
-Let the user's emphasis and adjustments set depth. Give exact commands, formats, and edge behavior where the user cares deeply, and stay brief where behavior is clear.
+Match `Spec` length and contract precision to the change's size, delta, and structural risk—and to where the user focuses attention. Never compress a multi-component protocol or architectural replacement to fit one page or an HTML viewport limit.
 
-- **Good:** A brief prose `Spec` for a small CLI flag, or a structured `Spec` with exact output blocks and numeric limits for a critical production storage change.
-- **Bad:** Expanding a minor tweak into a uniform multi-page document with empty sections and redundant summaries.
+- **Good (small/local change):** Half-page prose `Spec` locking exact CLI flags, JSON schema, and exit codes, with zero boilerplate sections.
+- **Good (large architectural overhaul):** Multi-section `Spec` that leaves internal code layout free while explicitly locking every contract `Implementer` would otherwise guess wrong: data model invariants, protocol phases, CAS rebase vs lease-fencing (`409`) conflict rules, idempotency and orphan cleanup, crash-replay behavior, lifecycle edge cases, and numeric targets.
+- **Bad (bloating a small change):** Expanding a minor CLI flag tweak into a multi-page document with empty sections and invented failure modes.
+- **Bad (over-compressing a major overhaul into a one-page summary):**
+  ```text
+  Nodes upload packs directly to object storage and send a compact diff. Server
+  merges affected shards outside DB locks and commits the root via CAS.
+  ```
+  (Omits compaction-rebase vs lease-fencing `409`, retry idempotency, orphan GC, and zero-override precedence—forcing `Implementer` to guess on every production failure mode.)
+- **Why:** Brevity means cutting filler, never deleting real contracts. For large structural replacements, every omitted invariant becomes a silent guess by `Implementer`.
 
 ---
 
@@ -180,7 +189,42 @@ Turn broad phrases like "test in a realistic environment" into exact user steps,
   ```
 - **Why:** Concrete steps remove ambiguity cleanly without needing a long ban list of forbidden test shortcuts.
 
-### Aspect 2: Pass/Fail items vs Metric targets
+### Aspect 2: Risk axes over 1:1 `Spec` mirroring
+
+Never build `Validation` by mechanically mapping each `Spec` bullet to one happy-path summary row.
+Match depth to risk: a small change needs only 2-4 focused checks; a high-risk subsystem replacement should split each critical mechanism across the risk axes that genuinely apply to it:
+
+- **Realistic user workload:** representative file trees, data sizes, real tool flows, and persisted state—not only toy synthetic inputs.
+- **Multi-step state transitions and boundaries:** chained overwrites/deletes/truncates, branching history, online resize, and precedence rules.
+- **Concurrency and races:** simultaneous readers and writers, background compaction/GC racing live traffic, and lease fencing (`409`).
+- **Crash, partial failure, and recovery:** `kill -9`, daemon restart mid-operation, network drops with retry idempotency, and orphan cleanup.
+- **Resource bounds and churn endurance:** RSS/FD caps on constrained hardware and sustained churn to catch leaks or plateaus.
+- **Isolated performance benchmarks:** explicit cold-cache reset steps, tier hit-counter checks, and a clear stop rule when metrics apply.
+
+Apply only the axes that fit the change—never invent concurrency or endurance suites for a simple local edit.
+
+- **Good (splitting one high-risk async commit mechanism across its real failure axes):**
+  ```text
+  - V4.1 (Non-blocking commit & reclamation): Write >= 4 GiB, run async commit
+    (returns <= 500 ms); verify cow.log reclaims to 0 B once upload finishes.
+  - V4.2 (Multi-commit overwrite/delete chain under throttle): Throttle upload
+    to 10 MB/s; rapidly run overwrite -> commit v1, overwrite -> commit v2,
+    delete/truncate -> commit v3, recreate -> commit v4 on the same 64 MiB
+    file; verify all four commits check out bit-exact after upload finishes.
+  - V4.3 (Burst commits & FD cap): 100 rapid commits in < 30 s keep open FDs
+    <= 16 per box with sampled commits bit-exact.
+  - V4.4 (Crash mid-COW / mid-upload): Inject kill -9 mid-overwrite with 3
+    queued commits; restart replays cow.log safely and all commits verify.
+  ```
+- **Bad (lazy 1:1 summary cell cramming one subsystem into two lines):**
+  ```text
+  | V4 | Async Commit & CBW | After >= 4 GiB write, commit <= 500 ms; overwrite
+       mid-upload -> cow.log returns to 0 B. 100 rapid commits <= 16 FDs.
+       kill -9 recovers. |
+  ```
+- **Why:** A 1:1 summary table hides multi-step state transitions, race timing, crash conditions, and exact pass criteria behind compressed keywords, so `Validator` guesses loosely or misses the failure modes that break in production.
+
+### Aspect 3: Pass/Fail items vs Metric targets
 
 Separate clear Pass/Fail behavior checks from continuous Metric targets (latency, throughput, or resource budgets) that need a concrete baseline and stop rules. Include Metric targets only when the change actually involves continuous metrics.
 
@@ -208,9 +252,9 @@ Separate clear Pass/Fail behavior checks from continuous Metric targets (latency
   ```
 - **Why:** Behavioral changes stay clean without invented benchmarks. Performance changes stay grounded with exact workloads, real baselines, and stop rules that prevent endless tuning.
 
-### Aspect 3: Flexible qualitative and quantitative form
+### Aspect 4: Flexible qualitative and quantitative form
 
-Do not force every `Validation` sheet into one ratio. A `Validation` sheet can be purely qualitative, purely quantitative, or a mix, matching what proves the change for the user.
+Do not force every `Validation` document into one ratio. A `Validation` document can be purely qualitative, purely quantitative, or a mix, matching what proves the change for the user.
 
 - **Good (purely qualitative UX validation):**
   ```text
@@ -230,7 +274,7 @@ Do not force every `Validation` sheet into one ratio. A `Validation` sheet can b
   ```
 - **Why:** Fake numbers distort qualitative checks, while vague prose weakens numeric invariants. Pick whichever form proves the point cleanly.
 
-### Aspect 4: `Deferred Risks` (user-chosen coverage boundary)
+### Aspect 5: `Deferred Risks` (user-chosen coverage boundary)
 
 Record only real compatibility, operational, or environment risks that the user explicitly chose to defer during the discussion. Never invent speculative risk lists on your own, and keep `Non-goals` out of `Deferred Risks`.
 
@@ -251,15 +295,15 @@ Record only real compatibility, operational, or environment risks that the user 
 
 ---
 
-## Complete sheet examples
+## Complete examples
 
-These two complete pairs show how finished sheets look in practice.
-Structure, headings, and length adapt freely to the task. A small change stays brief and omits `Non-goals` when no boundary confusion exists. A deep system change carries exact workloads and bounds.
+These examples show how finished `Spec` and `Validation` documents scale with change size, delta, and risk.
+Structure, headings, and length adapt freely to the task: a small change stays brief and omits `Non-goals` when no boundary confusion exists; a focused system feature carries exact workloads and bounds; a large architectural overhaul spans multiple sections and risk-axis suites without ever being compressed to fit one viewport.
 Keep session metadata (`Base`, `Validator` model, `Implementer` model) in the `Validator brief`, not inside `Spec` or `Validation`.
 
 ### Example Pair 1: Small behavioral change (no `Non-goals` needed)
 
-Complete `Spec` sheet:
+Complete `Spec`:
 
 ```markdown
 # Spec: JSON output for `onebox status`
@@ -275,7 +319,7 @@ Keep existing plain-text `onebox status` output and exit codes unchanged when
 `--json` is omitted.
 ```
 
-Complete `Validation` sheet:
+Complete `Validation`:
 
 ```markdown
 # Validation: JSON output for `onebox status`
@@ -292,9 +336,9 @@ states without changing default `status` behavior.
   exit code in both running and stopped states.
 ```
 
-### Example Pair 2: Deep system change (behavior + performance + deferred risks)
+### Example Pair 2: Focused system feature (behavior + performance + deferred risks)
 
-Complete `Spec` sheet:
+Complete `Spec`:
 
 ```markdown
 # Spec: Direct cold reads for persistent state
@@ -324,14 +368,14 @@ history from another node.
 - Do not alter snapshot garbage collection or retention schedules.
 ```
 
-Complete `Validation` sheet:
+Complete `Validation`:
 
 ```markdown
 # Validation: Direct cold reads for persistent state
 
-Passing this sheet confirms cold claim and startup work on staging-equivalent
-hardware under real user steps, while cross-region latency and concurrent
-claims stay explicitly unverified.
+Passing this validation confirms cold claim and startup work on
+staging-equivalent hardware under real user steps, while cross-region latency
+and concurrent claims stay explicitly unverified.
 
 ## Environment and user flow
 Two `c6i.xlarge` Linux nodes (`t1`, `t2`) in the bucket's region:
@@ -360,3 +404,15 @@ Two `c6i.xlarge` Linux nodes (`t1`, `t2`) in the bucket's region:
 - Cross-region S3 latency (same-region bucket only in this run).
 - Concurrent `claim` from two nodes against one snapshot.
 ```
+
+### Example 3: Scaling to a large architectural overhaul
+
+Do not treat Example Pair 2 (about 25 lines, 4 items) as a ceiling when replacing an architecture across multiple components (such as a full storage, caching, and sync overhaul across control plane, cache tier, and local block engine):
+
+- **`Spec` structure (typically 5-8 focused sections, 150-300 lines when warranted):**
+  - Open with structural replacement intent (explicitly naming replaced legacy structures to remove, without dictating internal module or struct layout).
+  - Lock each subsystem's contracts where guessing causes failures: data model and precedence rules (e.g., explicit `zero` override beating base image), multi-step upload/merge protocols with lock-free DB invariants, CAS compaction-rebase vs lease-fencing (`409`), idempotency and orphan GC, full CLI lifecycle semantics (including pending flush on shutdown and online resize), crash-replay mechanics, and concrete numeric/resource bounds.
+- **`Validation` structure (typically 5-7 subsystem suites, 15-35 independent `Vn.m` cases when warranted):**
+  - Start with exact lab topology, isolation rules (what live infrastructure must never be touched), cold-cache reset steps, and mandatory teardown.
+  - Group suites by subsystem and expand each high-risk area across its relevant risk axes—for example: real mixed file trees (20k+ small files, SQLite `fsync`, symlinks/hardlinks, base-image deletes), live DB lock inspection (`pg_stat_activity`), compaction racing simultaneous reads and writes, multi-step overwrite/delete chains under throttled uploads, `kill -9` mid-operation recovery, constrained-VM OOM/RSS/FD bounds, sustained churn leak checks, membership scaling/failover, and real application cold-start plus wire amplification benchmarks with a clear stop rule.
+- **Presentation:** Keep the full Markdown document canonical (save locally and share its path when long) and render it verbatim when displaying inline HTML—never trim contracts or fold suites into a single-screen summary table.
