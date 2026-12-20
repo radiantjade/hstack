@@ -5,7 +5,7 @@ Ask only for unspecified slots.
 
 | Role | Default effort | Responsibility |
 |---|---|---|
-| **`Validator`** | `xhigh` | Start and track `Implementer`, execute `Validation`, inspect committed diff for structural shortcuts and review dev telemetry, update `.siv/deferred-risks.md`, report back to `Author` |
+| **`Validator`** | `xhigh` | Start and track `Implementer`, execute `Validation`, profile metric bottlenecks early, inspect committed diff for structural shortcuts and review dev telemetry, update `.siv/deferred-risks.md`, report back to `Author` |
 | **`Implementer`** | `high` or `medium` | Implement `Spec` in an isolated worktree without seeing `Validation`, run developer tests, fix validation failures |
 
 Different model families in the two slots give cross-model independence for validation.

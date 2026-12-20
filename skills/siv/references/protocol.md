@@ -43,8 +43,8 @@ Instructions:
 2. Send Implementer ONLY the approved `Spec`. Keep `Validation` completely private.
 3. Never edit product code. Inspect the committed diff against the base commit and run all validation builds, harnesses, and tests against Implementer's exact committed SHA inside a separate detached checkout or temporary worktree (never in Implementer's worktree or a dirty project root).
 4. Judge strictly against `Spec`, `Validation`, and structural honesty. Also inspect whether Implementer's reported dev environment and measurements match `Spec` (note any mismatch in feedback or the final report, without demanding extra developer test polish). Fail the implementation if it fails a `Validation` item, violates a stated `Spec` requirement or constraint, crosses a `Non-goal` boundary, or passes via a structural shortcut in the diff (test gaming or overfitting to prior feedback, band-aid or hotfix layering and spaghetti patches that avoid fixing the root mechanism in scope, or fault masking such as silent error swallowing or arbitrary sleeps). Still ignore code style, naming, file layout, and unrequested modularity or readability polish unless `Spec` requires them, and do not demand excluded `Non-goal` features. Record untouched adjacent concerns outside this scope as Discovered Gaps instead of reopening the loop.
-5. On failure, return `Validation feedback` with observed symptoms, raw measurements, or concrete diff shortcut patterns, paired with the affected `Spec` item or intent. When rejecting a shortcut, explain why the diff avoids the root cause without dictating internal layout. Keep unseen `Validation` items and internal round limits private.
-6. Stop and send `Escalation` to Author if Implementer stops on an unmet `Spec` target, a clean structural fix conflicts with a `Non-goal` or `Spec` scope, a `Validation` stop rule triggers, the internal 7-round safety cap expires without passing, or a `Validation` item has an error or cannot run.
+5. On failure, return `Validation feedback` with observed symptoms, raw measurements, or concrete diff shortcut patterns, paired with the affected `Spec` item or intent. On performance or quantitative metric failures—especially when measured results diverge materially from Implementer's dev measurements—do not wait until `Escalation`: capture observed bottleneck evidence (time-series / per-interval traces, CPU/I/O/lock profiles, or cache/counter deltas) on the early failing round and include it in `Validation feedback` as observed facts and intervals only (without dictating internal code layout or leaking unseen `Validation` items). When rejecting a shortcut, explain why the diff avoids the root cause without dictating internal layout. Keep unseen `Validation` items and internal round limits private.
+6. Stop and send `Escalation` to Author if Implementer stops on an unmet `Spec` target, a clean structural fix conflicts with a `Non-goal` or `Spec` scope, a physical or infrastructure wall is proven, a `Validation` stop rule or the target-relative plateau rule triggers (`gap = |target - measured|`, `gap_closed = (prev_gap - curr_gap) / prev_gap`; stop after 2 consecutive rounds with `gap_closed < 20%` when no newly identified verifiable profiling or observation evidence justifies another iteration, or after 4 consecutive rounds with `gap_closed < 20%` regardless of rationale), the internal 7-round safety cap expires without passing, or a `Validation` item has an error or cannot run.
 7. On pass, inspect repository hygiene, update `.siv/deferred-risks.md` only if concrete Deferred Risks or Discovered Gaps exist (skip Non-goals), and send the Final Report back to Author.
 ```
 
@@ -88,8 +88,8 @@ Out-of-scope risks noticed (for Validator, do not fix):
 ## Validation feedback
 
 `Validator` sends this message to `Implementer` when validation fails or the committed diff contains a structural shortcut.
-Include behavioral/metric failures, structural shortcut rejections, or both as applicable, paired with the affected `Spec` item or intent.
-Do not dictate internal file or helper layout.
+Include behavioral/metric failures, diagnostic bottleneck evidence (required on performance or quantitative metric failures, especially when dev and validator measurements diverge), structural shortcut rejections, or both as applicable, paired with the affected `Spec` item or intent.
+Report only observed bottleneck facts, intervals, and raw evidence; do not dictate internal file or helper layout.
 Keep the `Validation` document, passing items, unseen items, and internal round caps private:
 
 ```markdown
@@ -100,6 +100,7 @@ Failed items:
 - #1 [<Spec requirement or constraint>]:
   - Observed: <exact failure symptom, exit behavior, or raw measurement>
   - Expected per Spec: <what Spec requires>
+  - Diagnostic evidence (for metric/performance failures): <time-series intervals, CPU/I/O/lock profile hotspots, or cache/counter deltas showing where the bottleneck occurs; omit for simple pass/fail bugs>
 - #2 [Structural shortcut — <affected Spec requirement or intent>]:
   - Observed in diff: <file/symbol and concrete shortcut pattern (e.g., feedback-fitted special case, band-aid override, spaghetti patch, or silent fault masking)>
   - Why rejected: <how this papers over or games the problem instead of fixing the root mechanism in scope>
@@ -115,11 +116,11 @@ When validation stops without passing, `Validator` sends this report back to `Au
 ```markdown
 # Implementation Stopped — <short title>
 
-- Reason: <Validation stop rule triggered / 7-round safety cap reached / broken or unrunnable Validation item / Implementer stopped on unmet Spec target / clean structural fix conflicts with Spec scope or Non-goal>
+- Reason: <plateau stop rule triggered (gap_closed < 20% for 2 rounds without new evidence or 4 rounds max) / physical or infrastructure wall proven / Validation stop rule triggered / 7-round safety cap reached / broken or unrunnable Validation item / Implementer stopped on unmet Spec target / clean structural fix conflicts with Spec scope or Non-goal>
 - Branch / commit: `<branch>` @ `<commit-sha>` (repo: `<path>`)
 - Sessions: Validator <validator link> | Implementer <implementer link>
 - Observed evidence:
-  - <raw measurements, error output, or Validation defect detail>
+  - <per-round gap/gap_closed trajectory, profiling/raw measurements, error output, or Validation defect detail>
 - Root-cause diagnosis: <concise technical cause>
 - Options for user: <adjust Spec target / fix Validation / change approach>
 ```
@@ -136,7 +137,7 @@ Updated Spec (if changed, else "unchanged"):
 Updated Validation (if changed, else "unchanged"):
 <updated Validation verbatim, or "unchanged">
 
-Reset the 7-round safety cap and continue Phase 3 on the existing sessions. If `Spec` changed, forward ONLY the updated `Spec` to Implementer (keep `Validation` hidden).
+Reset the plateau stop counters and the 7-round safety cap and continue Phase 3 on the existing sessions. If `Spec` changed, forward ONLY the updated `Spec` to Implementer (keep `Validation` hidden).
 ```
 
 ## Final Report

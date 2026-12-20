@@ -228,6 +228,11 @@ Apply only the axes that fit the change—never invent concurrency or endurance 
 
 Separate clear Pass/Fail behavior checks from continuous Metric targets (latency, throughput, or resource budgets) that need a concrete baseline and stop rules. Include Metric targets only when the change actually involves continuous metrics.
 
+Define metric plateau stop rules using remaining gap to target—never raw percent change—combined with an evidence gate:
+- `gap = |target - measured|`, `gap_closed = (prev_gap - curr_gap) / prev_gap` (uniform across higher-is-better and lower-is-better metrics).
+- **Fast stop (`2` consecutive rounds):** Escalate if `gap_closed < 20%` for `2` consecutive rounds without newly identified, verifiable evidence from observation or profiling (a concrete newly found bottleneck, bug, or previously unshared diagnostic finding; vague speculation like "tune parameters further" does not qualify).
+- **Hard plateau cap (`4` consecutive rounds):** Escalate if `gap_closed < 20%` for `4` consecutive rounds regardless of rationale, alongside immediate escalation on a proven physical or infrastructure wall and the overall 7-round safety cap.
+
 - **Good (behavioral change, Pass/Fail only):**
   ```text
   - V1. Concurrent duplicate `POST /v1/jobs` requests return `200` with the same
@@ -243,14 +248,17 @@ Separate clear Pass/Fail behavior checks from continuous Metric targets (latency
   - V2. p95 search latency over the fixed 1,000-query fixture
     (`tests/fixtures/search-queries-1k.jsonl`) on a 4 vCPU node stays within
     40 ms with RSS memory under 512 MiB.
-  - Stop rule: Stop and escalate raw query profiles if two consecutive rounds
-    improve p95 by less than 10% or hit disk IOPS saturation.
+  - Stop rule: Default target-gap stop rule (`gap = |target - measured|`,
+    `gap_closed < 20%` for 2 consecutive rounds without new verifiable
+    profiling evidence, or 4 consecutive rounds max), or immediate escalation
+    if profiling proves disk IOPS saturation.
   ```
-- **Bad:**
+- **Bad (vague metric or raw-percent stop rule):**
   ```text
   - V1. Search feels fast on large datasets.
+  - Stop rule: Stop if two consecutive rounds improve latency by less than 10%.
   ```
-- **Why:** Behavioral changes stay clean without invented benchmarks. Performance changes stay grounded with exact workloads, real baselines, and stop rules that prevent endless tuning.
+- **Why:** Raw percent change distorts progress by distance from target—closing most of a small remaining gap looks artificially tiny in raw percent, while a negligible move far from target can look artificially large. Target-relative `gap_closed` stays consistent across metric directions and scales, while the 2-round evidence gate plus 4-round hard cap avoids stopping right after profiling uncovers a real bottleneck without permitting endless tuning.
 
 ### Aspect 4: Flexible qualitative and quantitative form
 
@@ -397,8 +405,10 @@ Two `c6i.xlarge` Linux nodes (`t1`, `t2`) in the bucket's region:
   read * 512).
 - V4 (Repeated package). On a fresh `t2`, run `uv run python -c "import torch"`
   after step 1: finish within 2.0 s under the same 1.5x byte bound.
-- Stop rule: Stop and escalate raw measurements and bottleneck diagnosis if two
-  consecutive rounds improve V3 by less than 10% or hit an S3 latency wall.
+- Stop rule: Default target-gap stop rule (`gap_closed < 20%` for 2 consecutive
+  rounds without new verifiable profiling evidence, or 4 consecutive rounds
+  max), or immediate escalation if profiling proves an object-storage latency
+  wall.
 
 ## Deferred Risks
 - Cross-region S3 latency (same-region bucket only in this run).
